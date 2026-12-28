@@ -15,5 +15,5 @@ MonoBehaviour:
   Distance: {fileID: 0}
   replacementItem: {fileID: 11400000, guid: d011a100000000000000000000000002, type: 2}
   TargetHand: 0
-  RequiredTargetItem: {fileID: 11400000, guid: d011a100000000000000000000000001, type: 2}
-  ConsumeOtherHandItem: {fileID: 11400000, guid: 6aa38210be4349d5b3f25f713a80595f, type: 2}
+  RequiredTargetItem: {fileID: 11400000, guid: ec5f15265f044fba859693c3ec518326, type: 2}
+  ConsumeOtherHandItem: {fileID: 11400000, guid: cb30b57905e34988b5e4fd72bcbc94e5, type: 2}

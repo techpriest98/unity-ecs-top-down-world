@@ -73,19 +73,27 @@ foreach ($spriteName in 'branch','large_branch') {
   } finally { $bitmap.Dispose() }
  }
  $definition = if ($spriteName -eq 'branch') { 'Branch' } else { 'LargeBranch' }
- $asset = Read "Resources/$definition.asset"
+ $asset = if ($definition -eq 'Branch') { Read 'Configs/Items/Branch/Branch.asset' } else { Read "Resources/$definition.asset" }
  $worldGuid = [regex]::Match((Read "Art/UI/Icons/$($spriteName)_world.png.meta"),'guid: ([a-f0-9]+)').Groups[1].Value
  if ($asset -notmatch "WorldSprite: \{fileID: 21300000, guid: $worldGuid," -or $asset -match "Icon: \{fileID: 21300000, guid: $worldGuid,") {
   throw "Icon and world sprite must be separate: $definition"
  }
 }
-foreach ($name in 'Branch','LargeBranch') {
- $asset=Read "Resources/$name.asset"
- $guid=[regex]::Match((Read "Resources/$name.asset.meta"),'guid: ([a-f0-9]+)').Groups[1].Value
+foreach ($name in 'Configs/Items/Branch/Branch','Resources/LargeBranch','Resources/GrassBundle') {
+ $asset=Read "$name.asset"
+ $guid=[regex]::Match((Read "$name.asset.meta"),'guid: ([a-f0-9]+)').Groups[1].Value
  if ($database -notmatch $guid -or $asset -notmatch 'WorldSprite: \{fileID: 21300000' -or $asset -notmatch 'AllowedSlots: 3') { throw "Unregistered/non-renderable item $name" }
 }
 foreach ($pattern in 'visited.Contains\(coordinate\)', 'pending.Clear\(\)', 'occupied.Contains\(cell\)', 'tree.PlacedByPlayer', 'visited.Add\(coordinate\)', 'GetBuffer<TreeItemSpawnedChunk>\(owner\).Add', 'break; // At most one', 'WorldItemEntityUtility.Create') {
  if ($spawn -notmatch $pattern) { throw "Missing spawn lifecycle contract: $pattern" }
+}
+$grass = Read 'Resources/TallGrass.asset'
+if ($grass -notmatch 'AllowedSlots: 0' -or $grass -notmatch 'WorldSpriteUpright: 1' -or
+    $spawn -notmatch 'surface.Material != BlockId.Turf') { throw 'Tall grass must be rooted on turf.' }
+$cut = Read 'Configs/Items/Flint/Skills/CutGrassWorldTarget.asset'
+foreach ($pair in @(@('Item','TallGrass'),@('ReplacementItem','GrassBundle'))) {
+ $guid=[regex]::Match((Read "Resources/$($pair[1]).asset.meta"),'guid: ([a-f0-9]+)').Groups[1].Value
+ if ($database -notmatch $guid -or $cut -notmatch " $($pair[0]): .*guid: $guid") { throw "Missing cut target $($pair[1])" }
 }
 $save=Read 'Scripts/World/Saving/Systems/WorldStateSystem.cs'
 if ($save -notmatch 'data.TreeItemChunks' -or $save -notmatch 'TreeItemChunks = CaptureTreeItemChunks\(\)') { throw 'Spawn ledger restore/capture missing' }

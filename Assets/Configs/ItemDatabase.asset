@@ -26,6 +26,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 128e9d667dff51a44bb431a867628517, type: 2}
   - {fileID: 11400000, guid: 6aa38210be4349d5b3f25f713a80595f, type: 2}
   - {fileID: 11400000, guid: 3cd13e23cbaa4b0e83c11ca854e7e75f, type: 2}
+  - {fileID: 11400000, guid: cb542c8dc338442e81bd98056bd02ced, type: 2}
+  - {fileID: 11400000, guid: cb30b57905e34988b5e4fd72bcbc94e5, type: 2}
+  - {fileID: 11400000, guid: 9101110e9dff49e380a888c0272b0806, type: 2}
+  - {fileID: 11400000, guid: ec5f15265f044fba859693c3ec518326, type: 2}
   EmptyHand: {fileID: 11400000, guid: cc91d2a1afe34a3da2d588a88e917311, type: 2}
   DebugLeftItem: {fileID: 11400000, guid: 128e9d667dff51a44bb431a867628517, type: 2}
   DebugRightItem: {fileID: 11400000, guid: 22b3719fb2c9947c28e5c2258dc66c34, type: 2}

@@ -16,4 +16,4 @@ MonoBehaviour:
   Next: {fileID: 0}
   PositionSource: {fileID: 0}
   Action: {fileID: 11400000, guid: e79d5b6dd70e49ef9879bc98bddfc2ce, type: 2}
-  FailureMessage: I need a stick and pine resin to craft a torch.
+  FailureMessage: I need a resin-coated stick and a grass bundle to craft a torch.

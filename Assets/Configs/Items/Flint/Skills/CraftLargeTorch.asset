@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   Id: 19
   DisplayName: Craft Large Torch
-  Description: Craft Large Torch
+  Description: Wrap the resin-coated stick with a grass bundle.
   Icon: {fileID: 21300000, guid: d011a10000000000000000000000000b, type: 3}
   InputBinding:
     Button: 1

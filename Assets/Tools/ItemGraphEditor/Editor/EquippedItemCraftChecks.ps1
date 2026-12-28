@@ -157,16 +157,26 @@ foreach ($spec in @(@('Stick.png',32,32), @('Stick_world.png',32,16))) {
     } finally { $bitmap.Dispose() }
 }
 Write-Output 'PASS serialized Branch -> Stick recipe, Flint Shard producer, and actual 32x32/32x16 transparent sprites.'
-$torchRecipe = Get-Content (Join-Path $root 'Configs/Items/Flint/Skills/CraftTorchAction.asset') -Raw
-if ($torchRecipe -notmatch '(?m)^  TargetHand: 0$' -or
-    $torchRecipe -notmatch 'RequiredTargetItem: .*guid: 3cd13e23cbaa4b0e83c11ca854e7e75f' -or
-    $torchRecipe -notmatch 'ConsumeOtherHandItem: .*guid: 6aa38210be4349d5b3f25f713a80595f' -or
-    $torchRecipe -notmatch 'replacementItem: .*guid: 21863c02d6dcf45e395849a4c0b02231') { throw 'Torch crafting recipe is invalid.' }
-$stickProducer = Get-Content (Join-Path $root 'Resources/Stick.asset') -Raw
-if ($stickProducer -notmatch 'guid: 07d0b22b73a64cb590eb658f343d4211') { throw 'Craft Torch is missing from Stick.' }
-$torchCondition = Get-Content (Join-Path $root 'Configs/Items/Flint/Skills/CraftTorchOtherHand.asset') -Raw
-if ($torchCondition -notmatch 'RequiredItem: .*guid: 6aa38210be4349d5b3f25f713a80595f') { throw 'Craft Torch visibility must require resin.' }
-Write-Output 'PASS Craft Torch: both active hands, resin consumed, wrong/empty ingredients unchanged, stale source rejected, serialized recipe and visibility.'
+function Get-AssetGuid($asset) {
+    (Select-String -Path (Join-Path $root "$asset.asset.meta") -Pattern '^guid: (\w+)').Matches.Groups[1].Value
+}
+function Assert-Recipe($source,$skill,$ingredient,$result) {
+    $path="Configs/Items/Flint/Skills/$skill"
+    $action=Get-Content (Join-Path $root "${path}Action.asset") -Raw
+    $condition=Get-Content (Join-Path $root "${path}OtherHand.asset") -Raw
+    $producer=Get-Content (Join-Path $root "$source.asset") -Raw
+    if ($producer -notmatch "guid: $(Get-AssetGuid $path)" -or
+        $action -notmatch '(?m)^  TargetHand: 0\r?$' -or
+        $action -notmatch "RequiredTargetItem: .*guid: $(Get-AssetGuid $source)" -or
+        $action -notmatch "ConsumeOtherHandItem: .*guid: $(Get-AssetGuid $ingredient)" -or
+        $condition -notmatch "RequiredItem: .*guid: $(Get-AssetGuid $ingredient)" -or
+        $action -notmatch "replacementItem: .*guid: $(Get-AssetGuid $result)") { throw "Invalid recipe $skill" }
+}
+Assert-Recipe Resources/Stick CoatStick Resources/PineResin Resources/ResinatedStick
+Assert-Recipe Resources/LargeStick CoatLargeStick Resources/PineResin Resources/ResinatedLargeStick
+Assert-Recipe Resources/ResinatedStick CraftTorch Resources/GrassBundle Configs/Items/Torch/Torch
+Assert-Recipe Resources/ResinatedLargeStick CraftLargeTorch Resources/GrassBundle Resources/LargeTorch
+Write-Output 'PASS both two-stage torch recipes and visibility.'
 foreach ($skillPath in @('Configs/Items/Flint/Ignite.asset','Configs/Items/Flint/Skills/CutBark.asset','Configs/Items/Flint/Skills/CraftStick.asset')) {
     if ((Get-Content (Join-Path $root $skillPath) -Raw) -notmatch '(?m)^  DurabilityCost: 20$') { throw "Wrong Flint Shard cost: $skillPath" }
 }

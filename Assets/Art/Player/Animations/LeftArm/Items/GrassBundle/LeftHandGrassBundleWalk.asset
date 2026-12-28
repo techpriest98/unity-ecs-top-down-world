@@ -1,0 +1,154 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf535e3438872402d8997322da8812ce, type: 3}
+  m_Name: LeftHandGrassBundleWalk
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Player.AnimationDefinition
+  Part: 17
+  Id: 1
+  SpriteSheet: {fileID: 2800000, guid: da404c540a824be49b1280bc8c3fb7c9, type: 3}
+  NormalMap: {fileID: 0}
+  PaintedMap: {fileID: 0}
+  FrameCount: 4
+  FrameDuration: 0.18
+  Loop: 1
+  Down:
+  - ZIndex: 1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 39
+      y: 36
+      width: 23
+      height: 28
+  - ZIndex: 0
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 44
+      y: 37
+      width: 20
+      height: 27
+  - ZIndex: -1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 41
+      y: 39
+      width: 23
+      height: 27
+  - ZIndex: 0
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 44
+      y: 37
+      width: 20
+      height: 27
+  Up:
+  - ZIndex: 1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 6
+      y: 50
+      width: 19
+      height: 17
+  - ZIndex: 0
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 0
+      y: 52
+      width: 19
+      height: 17
+  - ZIndex: -1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 4
+      y: 54
+      width: 19
+      height: 17
+  - ZIndex: 0
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 0
+      y: 52
+      width: 19
+      height: 17
+  Left:
+  - ZIndex: 1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 24
+      y: 53
+      width: 29
+      height: 14
+  - ZIndex: 1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 18
+      y: 54
+      width: 29
+      height: 14
+  - ZIndex: 1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 13
+      y: 54
+      width: 29
+      height: 14
+  - ZIndex: 1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 18
+      y: 54
+      width: 29
+      height: 14
+  Right:
+  - ZIndex: -1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 36
+      y: 56
+      width: 28
+      height: 14
+  - ZIndex: -1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - ZIndex: -1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - ZIndex: -1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 0
+      y: 0
+      width: 0
+      height: 0

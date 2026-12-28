@@ -1,7 +1,6 @@
 using System;
 using Game.World.Generation;
 using Unity.Entities;
-using Unity.Scenes;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using EcsWorld = Unity.Entities.World;
@@ -140,16 +139,9 @@ namespace Game.Scenes
 
         private static void SuspendBaseGroups()
         {
-            // SubScene.AddSceneEntities visits every World with SceneSystem,
-            // even if its update groups are disabled. The base World is menu-only.
-            // Remove its scene loader before the gameplay scene is opened.
-            var sceneSystem = baseWorld.GetExistingSystem<SceneSystem>();
-            if (!sceneSystem.Equals(default(SystemHandle)))
-            {
-                baseWorld.EntityManager.CompleteAllTrackedJobs();
-                baseWorld.GetExistingSystemManaged<SceneSystemGroup>()?.RemoveSystemFromUpdateList(sceneSystem);
-                baseWorld.DestroySystem(sceneSystem);
-            }
+            // ResolveSceneReferenceSystem caches its SceneSystem handle for the
+            // lifetime of the World. Keep both alive. SubScene registers requests
+            // in all worlds, then removes them on unload before the menu resumes.
             baseGroups = new ComponentSystemGroup[]
             {
                 baseWorld.GetExistingSystemManaged<InitializationSystemGroup>(),

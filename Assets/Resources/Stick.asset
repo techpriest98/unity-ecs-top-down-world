@@ -25,5 +25,5 @@ MonoBehaviour:
   Animation: {fileID: 11400000, guid: 216fa98f059846f99e66ce1c53132a19, type: 2}
   OnCollision: {fileID: 0}
   Skills:
-  - {fileID: 11400000, guid: 07d0b22b73a64cb590eb658f343d4211, type: 2}
+  - {fileID: 11400000, guid: 330dd58aa41e4005b49c38e0eed91723, type: 2}
   - {fileID: 11400000, guid: 7dc7a1efda854d5290b14046cb14914a, type: 2}

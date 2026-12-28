@@ -17,6 +17,7 @@ namespace Game.Items
     public static class TreeItemPlacement
     {
         public const int BranchId = 8, LargeBranchId = 9;
+        public const int TallGrassId = 15;
         public static uint Hash(int2 chunk, int treeId, uint seed) =>
             math.hash(new uint4((uint)chunk.x, (uint)chunk.y, (uint)treeId, seed ^ 0x4252414eu));
         public static int SmallCount(uint hash) => 1 + (int)(hash & 1);
@@ -60,9 +61,10 @@ namespace Game.Items
             var definitions = EntityManager.GetBuffer<ItemDefinitionReference>(owner, true);
             if (!ItemDefinitionReference.TryGet(definitions, TreeItemPlacement.BranchId, out var branch) ||
                 !ItemDefinitionReference.TryGet(definitions, TreeItemPlacement.LargeBranchId, out var large) ||
-                branch.WorldSprite == null || large.WorldSprite == null)
+                !ItemDefinitionReference.TryGet(definitions, TreeItemPlacement.TallGrassId, out var grass) ||
+                branch.WorldSprite == null || large.WorldSprite == null || grass.WorldSprite == null)
             {
-                if (!warned) Debug.LogWarning("[TreeItems] Branch (8) and Large Branch (9) need baked definitions and WorldSprites; spawning postponed.");
+                if (!warned) Debug.LogWarning("[TreeItems] Branch (8), Large Branch (9) and Tall Grass (15) need definitions and world sprites.");
                 warned = true; return;
             }
             if (!EntityManager.HasBuffer<TreeItemSpawnedChunk>(owner)) EntityManager.AddBuffer<TreeItemSpawnedChunk>(owner);
@@ -81,9 +83,10 @@ namespace Game.Items
                 if (surfaces.Length != ChunkSettings.SizeX * ChunkSettings.SizeZ) continue;
                 using var marker = SpawnMarker.Auto();
                 pending.Clear(); occupied.Clear();
-                if (EntityManager.HasBuffer<ChunkTree>(entity))
+                var trees = EntityManager.HasBuffer<ChunkTree>(entity)
+                    ? EntityManager.GetBuffer<ChunkTree>(entity, true) : default;
+                if (trees.IsCreated)
                 {
-                    var trees = EntityManager.GetBuffer<ChunkTree>(entity, true);
                     foreach (var tree in trees)
                     {
                         // Natural ground litter, not an exploitable drop from Rubedo trees.
@@ -113,6 +116,32 @@ namespace Game.Items
                             occupied.Add(cell); break;
                         }
                     }
+                }
+                // Share the saved population marker so harvesting survives chunk reloads.
+                float2 offset = new float2(seed & 1023u, (seed >> 10) & 1023u);
+                for (int i = 0; i < surfaces.Length; i++)
+                {
+                    var surface = surfaces[i];
+                    if (surface.Material != BlockId.Turf) continue;
+                    int2 cell = coordinate * new int2(ChunkSettings.SizeX, ChunkSettings.SizeZ)
+                        + new int2(i % ChunkSettings.SizeX, i / ChunkSettings.SizeX);
+                    uint hash = math.hash(new uint3((uint)cell.x, (uint)cell.y, seed ^ 0x47524153u));
+                    if (hash % 5u >= 2u || occupied.Contains(cell)) continue;
+                    if (noise.snoise((float2)cell * .19f + offset) < .48f) continue;
+                    var position = new float3(cell.x + .5f, surface.HeightHalf * .5f + .08f, cell.y + .5f);
+                    bool blocked = false;
+                    if (trees.IsCreated)
+                    {
+                        foreach (var tree in trees)
+                            if (math.distancesq(position.xz, tree.Position.xz) < math.pow(tree.TrunkRadius + .4f, 2))
+                            { blocked = true; break; }
+                    }
+                    if (blocked) continue;
+                    pending.Add(new WorldItem
+                    {
+                        Instance = new ItemInstance { DefinitionId = grass.Id, Durability = grass.MaxDurability, MaxDurability = grass.MaxDurability },
+                        Position = position, Gravity = 9.81f, CollisionRadius = .08f, Grounded = true
+                    });
                 }
                 // Structural changes only after all tree/surface buffer reads.
                 foreach (var item in pending) WorldItemEntityUtility.Create(EntityManager, item);

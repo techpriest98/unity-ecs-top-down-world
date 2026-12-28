@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf535e3438872402d8997322da8812ce, type: 3}
+  m_Name: LeftHandGrassBundleIdle
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Player.AnimationDefinition
+  Part: 17
+  Id: 0
+  SpriteSheet: {fileID: 2800000, guid: 1e1552edf7f74834ae10a0e973a593c5, type: 3}
+  NormalMap: {fileID: 0}
+  PaintedMap: {fileID: 0}
+  FrameCount: 2
+  FrameDuration: 1
+  Loop: 1
+  Down:
+  - ZIndex: 0
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 2
+      y: 37
+      width: 62
+      height: 27
+  - ZIndex: 0
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 44
+      y: 36
+      width: 20
+      height: 27
+  Up:
+  - ZIndex: 1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 0
+      y: 52
+      width: 19
+      height: 17
+  - ZIndex: 1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 0
+      y: 51
+      width: 19
+      height: 17
+  Left:
+  - ZIndex: 1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 18
+      y: 54
+      width: 29
+      height: 14
+  - ZIndex: 1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 18
+      y: 54
+      width: 29
+      height: 14
+  Right:
+  - ZIndex: -1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - ZIndex: -1
+    OverrideLightPosition: 0
+    LightPosition: {x: 0, y: 0, z: 0}
+    PackedRect:
+      x: 0
+      y: 0
+      width: 0
+      height: 0

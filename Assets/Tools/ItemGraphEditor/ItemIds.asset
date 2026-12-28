@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 715a6ac247b746519f8c5f607d45711a, type: 3}
   m_Name: ItemIds
   m_EditorClassIdentifier: 
-  NextItemId: 15
-  NextSkillId: 23
+  NextItemId: 19
+  NextSkillId: 26
   Items:
   - Guid: d011a100000000000000000000000001
     Id: 12
@@ -41,6 +41,14 @@ MonoBehaviour:
     Id: 10
   - Guid: 3cd13e23cbaa4b0e83c11ca854e7e75f
     Id: 11
+  - Guid: 9101110e9dff49e380a888c0272b0806
+    Id: 17
+  - Guid: cb30b57905e34988b5e4fd72bcbc94e5
+    Id: 16
+  - Guid: cb542c8dc338442e81bd98056bd02ced
+    Id: 15
+  - Guid: ec5f15265f044fba859693c3ec518326
+    Id: 18
   Skills:
   - Guid: d011a100000000000000000000000004
     Id: 18
@@ -76,3 +84,9 @@ MonoBehaviour:
     Id: 15
   - Guid: d777036d55bb42868a528092426d32e3
     Id: 16
+  - Guid: 13b4f18252934c0cab7aac31dec4aec9
+    Id: 25
+  - Guid: 330dd58aa41e4005b49c38e0eed91723
+    Id: 24
+  - Guid: ab22ef7919c24c42a6626f16e1d648c2
+    Id: 23

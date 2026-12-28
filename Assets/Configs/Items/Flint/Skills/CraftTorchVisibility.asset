@@ -16,4 +16,4 @@ MonoBehaviour:
   Next: {fileID: 0}
   PositionSource: {fileID: 0}
   HandCondition: {fileID: 11400000, guid: 53a354f177a74706a3c657ddc9eac0c7, type: 2}
-  FailureMessage: I need pine resin in my other hand.
+  FailureMessage: I need a grass bundle in my other hand.

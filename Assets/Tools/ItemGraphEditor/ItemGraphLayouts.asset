@@ -42,16 +42,16 @@ MonoBehaviour:
     Position: {x: 416, y: 636}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:22b3719fb2c9947c28e5c2258dc66c34
-    Position: {x: 544.8, y: 49.600002}
+    Position: {x: 0, y: 0}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:74d5ebc1847d4d4b9ddca7ee2c4a209b
-    Position: {x: 169.59999, y: 424.80002}
+    Position: {x: 0, y: 0}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:77adb5827fab8460a86489397cb98f59
-    Position: {x: 1030.3999, y: 649.60004}
+    Position: {x: 0, y: 0}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:8402cdd43bb1b4a2292bccb46ec042db
-    Position: {x: 983.2, y: -178.40001}
+    Position: {x: 0, y: 0}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:002b4d029a24e4d719eb097eb3cd0aaa
     Position: {x: 271.2, y: -232}
@@ -69,10 +69,10 @@ MonoBehaviour:
     Position: {x: -281.59998, y: 187.2}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: cursor
-    Position: {x: 1036, y: 513.60004}
+    Position: {x: 0, y: 0}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:7dc7a1efda854d5290b14046cb14914a
-    Position: {x: 987.2, y: 109.59999}
+    Position: {x: 0, y: 0}
   - ItemGuid: cc91d2a1afe34a3da2d588a88e917311
     NodeKey: asset:cc91d2a1afe34a3da2d588a88e917311
     Position: {x: -676, y: 142.4}
@@ -126,16 +126,16 @@ MonoBehaviour:
     Position: {x: 1476.7999, y: 984.8}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:1106c7415cf54edc903fb8765e612ac1
-    Position: {x: 1358.3999, y: 106.399994}
+    Position: {x: 0, y: 0}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:2206c7415cf54edc903fb8765e612ac1
-    Position: {x: 1724, y: 106.399994}
+    Position: {x: 0, y: 0}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:3306c7415cf54edc903fb8765e612ac1
-    Position: {x: 2084, y: 106.399994}
+    Position: {x: 0, y: 0}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:4406c7415cf54edc903fb8765e612ac1
-    Position: {x: 1443.2, y: 327.2}
+    Position: {x: 0, y: 0}
   - ItemGuid: cc91d2a1afe34a3da2d588a88e917311
     NodeKey: asset:52ac67415cf54edc903fb8765e612ac1
     Position: {x: 508, y: 84}
@@ -156,7 +156,7 @@ MonoBehaviour:
     Position: {x: -360, y: -429.59998}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:64ac67415cf54edc903fb8765e612ac1
-    Position: {x: 1360.7999, y: -179.2}
+    Position: {x: 0, y: 0}
   - ItemGuid: 21863c02d6dcf45e395849a4c0b02231
     NodeKey: asset:75ac67415cf54edc903fb8765e612ac1
     Position: {x: 2431.2, y: 96.8}

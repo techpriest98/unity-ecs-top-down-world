@@ -53,7 +53,8 @@ public static class SessionChecks {
   for(int cycle=0;cycle<2;cycle++){
    var load=Game.Scenes.GameSessionWorld.LoadGameScene("WorldScene");var game=UnityEngine.SceneManagement.SceneManager.LoadedInto;
    Check(game!=baseWorld&&game.InLoop,"Game scene not isolated");
-   Check(!baseWorld.HasSceneLoader&&game.HasSceneLoader,"SubScene can import gameplay into both worlds");
+   Check(baseWorld.HasSceneLoader&&game.HasSceneLoader,"Scene resolver lost its cached SceneSystem");
+   Check(!baseWorld.GetExistingSystemManaged<Unity.Entities.InitializationSystemGroup>().Enabled,"Base scene resolver still updating");
    Check(Game.Scenes.GameSessionWorld.ActiveWorld==game,"Gameplay consumers resolve the base World");
    Check(Unity.Entities.World.PeekWorldStack()==baseWorld,"Scope leaked after load request");
    Check(!baseWorld.GetExistingSystemManaged<Unity.Entities.SimulationSystemGroup>().Enabled,"Base simulation still updating");load.Complete();
@@ -65,11 +66,12 @@ public static class SessionChecks {
    }
    Game.Scenes.GameSessionWorld.FinishPendingDisposal();
    Check(!game.IsCreated&&!game.InLoop&&baseWorld.IsCreated,"Wrong world disposed");
+   Check(baseWorld.HasSceneLoader&&baseWorld.GetExistingSystemManaged<Unity.Entities.InitializationSystemGroup>().Enabled,"Menu resumed without a valid scene loader");
    Check(baseWorld.GetExistingSystemManaged<Unity.Entities.SimulationSystemGroup>().Enabled,"Base groups not restored");
   }
   UnityEngine.SceneManagement.SceneManager.FailNext=true;bool failed=false;
   try{Game.Scenes.GameSessionWorld.LoadGameScene("WorldScene");}catch(InvalidOperationException){failed=true;}
-  Game.Scenes.GameSessionWorld.FinishPendingDisposal();Check(failed&&baseWorld.IsCreated,"Load failure cleanup failed");
+  Game.Scenes.GameSessionWorld.FinishPendingDisposal();Check(failed&&baseWorld.IsCreated&&baseWorld.HasSceneLoader,"Load failure cleanup failed");
   var retry=Game.Scenes.GameSessionWorld.LoadGameScene("WorldScene");retry.Complete();
   var exit=Game.Scenes.GameSessionWorld.LoadMainMenu("MainMenu");exit.Complete();Game.Scenes.GameSessionWorld.FinishPendingDisposal();
  }

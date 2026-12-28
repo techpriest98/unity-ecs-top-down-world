@@ -25,8 +25,8 @@ MonoBehaviour:
   AllowedSlots: 3
   Light: {fileID: 0}
   IgnitionSource: 0
-  Animation: {fileID: 0}
+  Animation: {fileID: 11400000, guid: b0aaa4711e0a4171868ba196a3a07e01, type: 2}
   OnCollision: {fileID: 0}
   Skills:
-  - {fileID: 11400000, guid: d011a100000000000000000000000005, type: 2}
+  - {fileID: 11400000, guid: 13b4f18252934c0cab7aac31dec4aec9, type: 2}
   - {fileID: 11400000, guid: 7dc7a1efda854d5290b14046cb14914a, type: 2}

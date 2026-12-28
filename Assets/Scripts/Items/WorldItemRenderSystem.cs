@@ -79,6 +79,7 @@ namespace Game.Items
                 ? EntityManager.GetComponentData<WorldItemAtlasReference>(libraryEntity).Atlas.Value : null;
             spriteAtlas.Ensure(references, savedAtlas);
             var direction = SystemAPI.GetSingleton<ViewDirectionComponent>().Value;
+            bool hasLighting = SystemAPI.TryGetSingleton<SunShadowState>(out var shadow);
             UpdateCameraPlanes();
             bool hasGrounded = false;
             foreach (var item in SystemAPI.Query<RefRO<WorldItem>>())
@@ -164,7 +165,8 @@ namespace Game.Items
                         2f * (projected.y - surfacePosition.y - 9f) +
                         TrimDepthOffset(rect, projected.y, item.ValueRO.Grounded && !upright))
                 };
-                ApplyGroundLighting(ref data, item.ValueRO.Grounded, surfacePosition, direction);
+                if (hasLighting && item.ValueRO.Grounded)
+                    ApplyGroundLighting(ref data, surfacePosition, direction, shadow);
                 if (currentBatch == null || !currentBatch.CanAppend(texture, aboveFog))
                 {
                     if (usedBatches == batches.Count) batches.Add(new WorldItemDrawBatch());
@@ -205,9 +207,14 @@ namespace Game.Items
         internal static float TrimDepthOffset(Vector4 rect, float anchorY, bool sloped)
             => sloped ? 2f * (rect.y + rect.w * .5f - anchorY) : 0f;
 
-        private void ApplyGroundLighting(ref WorldItemDrawData data, bool grounded, float3 surface, ViewDirection direction)
+        private void ApplyGroundLighting(ref WorldItemDrawData data, float3 surface, ViewDirection direction, in SunShadowState shadow)
         {
-            if (!grounded) return;
+            // A projected top can be missing behind other geometry. Keep ambient
+            // lighting in that case instead of drawing the raw sprite at full brightness.
+            var light = shadow.ActiveLight;
+            data.Flags.y = 1;
+            data.Ambient = new Vector4(light.AmbientColor.x, light.AmbientColor.y, light.AmbientColor.z, 0);
+            data.BottomLeft = data.BottomRight = data.TopLeft = data.TopRight = new Vector4(0, 0, 0, 1);
             int3 key = new int3((int)math.floor(surface.x), (int)math.round(surface.y * 2f), (int)math.floor(surface.z));
             int2 coordinate = (int2)math.floor(new float2(key.x, key.z) /
                 new float2(ChunkSettings.SizeX, ChunkSettings.SizeZ));
@@ -231,19 +238,14 @@ namespace Game.Items
                     key.z - coordinate.y * ChunkSettings.SizeZ);
                 if (!index.Tiles.TryGetValue(localKey, out tile)) return;
             }
-            if (!SystemAPI.TryGetSingleton<SunShadowState>(out var shadow)) return;
-            float2 centre = WorldPositionProjectionUtility.Project(new float3(key.x + 0.5f, key.y * .5f, key.z + 0.5f), direction);
-            data.LightRect = new Vector4(centre.x - 0.5f, centre.y, 1f, 0.5f);
+            data.LightRect = new Vector4(projected.x - 0.5f, projected.y, 1f, 0.5f);
             data.BottomLeft = UnpackCorner(tile.LocalLightBottomLeft);
             data.BottomRight = UnpackCorner(tile.LocalLightBottomRight);
             data.TopLeft = UnpackCorner(tile.LocalLightTopLeft);
             data.TopRight = UnpackCorner(tile.LocalLightTopRight);
-            var light = shadow.ActiveLight;
-            data.Ambient = new Vector4(light.AmbientColor.x, light.AmbientColor.y, light.AmbientColor.z, 0);
             float sunlight = light.Intensity * math.saturate(math.normalizesafe(light.DirectionToLight).y) *
                 LightDataUtility.UnpackSunVisibility(tile.LightData, shadow.ActiveMaskIndex);
             data.Sunlight = new Vector4(light.Color.x * sunlight, light.Color.y * sunlight, light.Color.z * sunlight, 0);
-            data.Flags.y = 1;
         }
 
         private static Vector4 UnpackCorner(uint packed) => new Vector4(

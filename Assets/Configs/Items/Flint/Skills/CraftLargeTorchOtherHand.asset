@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 48fc38e0bcc10e14eb15f678bb0de65c, type: 3}
   m_Name: CraftLargeTorchOtherHand
   m_EditorClassIdentifier:
-  RequiredItem: {fileID: 11400000, guid: 6aa38210be4349d5b3f25f713a80595f, type: 2}
+  RequiredItem: {fileID: 11400000, guid: cb30b57905e34988b5e4fd72bcbc94e5, type: 2}
   FailureMessage: I need the crafting ingredient in my other hand.
