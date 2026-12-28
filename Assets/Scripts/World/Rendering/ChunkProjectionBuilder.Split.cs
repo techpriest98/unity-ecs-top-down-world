@@ -224,6 +224,9 @@ namespace Game.World.Rendering
             CellContents floor = accessor.GetContentsOrAir(coordinate, frontPosition.x, frontPosition.y - 1, frontPosition.z);
             bool raised = upper && IsPartOpaque(front.Lower.Id);
             BlockId foot = raised ? front.Lower.Id : IsPartOpaque(floor.Upper.Id) ? floor.Upper.Id : BlockId.Air;
+            // Side masks have no diagonals. Bit 4 joins two exposed halves across cells.
+            if (shortUpper && above.Lower.Id == part.Id && above.Upper.Id != part.Id)
+                mask |= 16;
             if (lowerTexture) writer.TryAddSideLower(block, mask, foot, source, x, y);
             else writer.TryAddSideUpper(block, mask, foot, source, x, y, raisedFoot: raised, upperHalf: shortUpper);
         }

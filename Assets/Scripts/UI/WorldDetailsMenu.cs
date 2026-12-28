@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using Game.Scenes;
 using Game.World.Generation;
 using Game.World.Saving;
 using TMPro;
@@ -73,7 +74,7 @@ namespace Game.UI
             try
             {
                 WorldLaunchRequest.Set(SelectedWorld.Id, SelectedWorld.Name, SelectedWorld.Seed);
-                AsyncOperation operation = SceneManager.LoadSceneAsync(gameSceneName, LoadSceneMode.Single);
+                AsyncOperation operation = SceneLoader.LoadScene(gameSceneName);
                 if (operation == null)
                     throw new InvalidOperationException("Scene loading did not start.");
             }

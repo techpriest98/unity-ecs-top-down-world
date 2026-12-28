@@ -120,7 +120,7 @@ namespace Game.Items
                 surfacePosition.y -= item.ValueRO.CollisionRadius;
                 var projected = WorldPositionProjectionUtility.Project(surfacePosition, direction);
                 // Project() maps a floor-cell centre to the bottom of its Top quad.
-                // The 32x16 world sprite belongs at the centre of that quad.
+                // The world sprite belongs at the centre of that quad.
                 projected.y += 0.25f;
                 if (!worldVisible && !localProjection.CoversTile(new int2(
                     (int)math.floor(projected.x), (int)math.floor(projected.y * 2f)))) continue;
@@ -196,8 +196,9 @@ namespace Game.Items
         // Draw that crop at its original offset, not stretched across the canvas.
         internal static Vector4 GetSpriteRect(float2 anchor, float2 canvasPixels, float2 visiblePixels, float2 offsetPixels, bool upright)
         {
-            float2 size = visiblePixels / 32f;
-            float2 bottomLeft = anchor - new float2(canvasPixels.x / 64f, upright ? 0f : canvasPixels.y / 64f) + offsetPixels / 32f;
+            const float ppu = BlockAtlasSettings.WorldItemPixelsPerUnit;
+            float2 size = visiblePixels / ppu;
+            float2 bottomLeft = anchor - new float2(canvasPixels.x, upright ? 0f : canvasPixels.y) * (.5f / ppu) + offsetPixels / ppu;
             return new Vector4(bottomLeft.x, bottomLeft.y, size.x, size.y);
         }
 

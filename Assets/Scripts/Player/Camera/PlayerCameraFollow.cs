@@ -159,20 +159,26 @@ namespace Game.Player
 
         private bool EnsureQueries()
         {
+            var activeWorld = Game.Scenes.GameSessionWorld.ActiveWorld;
             if (queriesInitialized)
             {
                 if (ecsWorld != null &&
-                    ecsWorld.IsCreated)
+                    ecsWorld.IsCreated && ecsWorld == activeWorld)
                 {
                     return true;
                 }
 
+                if (ecsWorld != null && ecsWorld.IsCreated)
+                {
+                    playerQuery.Dispose();
+                    viewDirectionQuery.Dispose();
+                }
                 queriesInitialized =
                     false;
             }
 
             ecsWorld =
-                EcsWorld.DefaultGameObjectInjectionWorld;
+                activeWorld;
 
             if (ecsWorld == null ||
                 !ecsWorld.IsCreated)

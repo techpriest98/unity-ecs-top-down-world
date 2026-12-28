@@ -84,7 +84,7 @@ namespace Game.Items.Skills {
 }
 '@
 $production=''
-foreach ($path in 'Scripts/Items/ItemInstance.cs','Scripts/World/Trees/ChunkTree.cs','Scripts/Items/Skills/Configs/RubedoPlacementUtility.cs','Scripts/Items/Skills/Configs/DestroyWorldObjectAction.cs') {
+foreach ($path in 'Scripts/World/Rendering/BlockAtlasSettings.cs','Scripts/Items/ItemInstance.cs','Scripts/World/Trees/ChunkTree.cs','Scripts/Items/Skills/Configs/RubedoPlacementUtility.cs','Scripts/Items/Skills/Configs/DestroyWorldObjectAction.cs') {
  $part = (Read $path) -replace '(?m)^using [^;]+;\r?\n',''
  # These adapters exercise placement/object lookup, not the input/presentation helper.
  $part = $part -replace '(?s)    // Shared by execution.*?(?=    public enum WorldObjectCategory)', ''

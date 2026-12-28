@@ -61,10 +61,10 @@ Shader "Game/World/ChunkProcedural"
             // Constants
             // ============================================================
 
-            static const uint TILE_WIDTH = 32;
-            static const uint TILE_HEIGHT = 16;
-            static const uint ATLAS_GROUP_WIDTH = 64;
-            static const uint ATLAS_GROUP_HEIGHT = 48;
+            static const uint TILE_WIDTH = 56;
+            static const uint TILE_HEIGHT = 28;
+            static const uint ATLAS_GROUP_WIDTH = 112;
+            static const uint ATLAS_GROUP_HEIGHT = 84;
             static const float MINIMUM_AMBIENT_VISIBILITY = 0.08;
 
             // Autotiling
@@ -474,7 +474,7 @@ nointerpolation uint IsCutSurface : TEXCOORD8;
                 return int3(position.x, (uint)_BlockAtlas_TexelSize.w - 1u - position.y, 0);
             }
 
-            void ApplyOverlay(
+            float ApplyOverlay(
                 inout float4 color,
                 inout float3 normalOS,
                 uint2 atlasPosition,
@@ -484,16 +484,17 @@ nointerpolation uint IsCutSurface : TEXCOORD8;
                 uint2 size)
             {
                 if (any(pixel < destination) || any(pixel >= destination + size))
-                    return;
+                    return 0.0;
 
                 int3 atlasPixel = GetAtlasPixel(atlasPosition, source + pixel - destination);
                 float4 overlay = _BlockAtlas.Load(atlasPixel);
                 if (overlay.a <= 0.0)
-                    return;
+                    return 0.0;
 
                 normalOS = BlendOverlayNormal(
                     normalOS, _BlockNormalAtlas.Load(atlasPixel), overlay.a);
                 color = BlendOverlay(color, overlay);
+                return overlay.a;
             }
 
             void ApplyTopOverlays(
@@ -510,54 +511,54 @@ nointerpolation uint IsCutSurface : TEXCOORD8;
 
                 if (!north)
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(32, 0), uint2(0, 0), uint2(32, 4));
+                        uint2(56, 0), uint2(0, 0), uint2(56, 7));
 
                 if (!south)
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(32, 4), uint2(0, 12), uint2(32, 4));
+                        uint2(56, 7), uint2(0, 21), uint2(56, 7));
 
                 if (!west)
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(32, 8), uint2(0, 0), uint2(4, 16));
+                        uint2(56, 14), uint2(0, 0), uint2(7, 28));
 
                 if (!east)
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(36, 8), uint2(28, 0), uint2(4, 16));
+                        uint2(63, 14), uint2(49, 0), uint2(7, 28));
 
                 if (!north && !west)
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(40, 8), uint2(0, 0), uint2(4, 4));
+                        uint2(70, 14), uint2(0, 0), uint2(7, 7));
 
                 if (!north && !east)
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(44, 8), uint2(28, 0), uint2(4, 4));
+                        uint2(77, 14), uint2(49, 0), uint2(7, 7));
 
                 if (!south && !west)
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(48, 8), uint2(0, 12), uint2(4, 4));
+                        uint2(84, 14), uint2(0, 21), uint2(7, 7));
 
                 if (!south && !east)
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(52, 8), uint2(28, 12), uint2(4, 4));
+                        uint2(91, 14), uint2(49, 21), uint2(7, 7));
 
                 if (north && west && !HasNeighbor(neighborMask, NORTH_WEST_BIT))
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(40, 12), uint2(0, 0), uint2(4, 4));
+                        uint2(70, 21), uint2(0, 0), uint2(7, 7));
 
                 if (north && east && !HasNeighbor(neighborMask, NORTH_EAST_BIT))
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(44, 12), uint2(28, 0), uint2(4, 4));
+                        uint2(77, 21), uint2(49, 0), uint2(7, 7));
 
                 if (south && west && !HasNeighbor(neighborMask, SOUTH_WEST_BIT))
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(48, 12), uint2(0, 12), uint2(4, 4));
+                        uint2(84, 21), uint2(0, 21), uint2(7, 7));
 
                 if (south && east && !HasNeighbor(neighborMask, SOUTH_EAST_BIT))
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(52, 12), uint2(28, 12), uint2(4, 4));
+                        uint2(91, 21), uint2(49, 21), uint2(7, 7));
             }
 
-            void ApplySideOverlays(
+            float ApplySideOverlays(
                 inout float4 color,
                 inout float3 normalOS,
                 uint neighborMask,
@@ -566,46 +567,48 @@ nointerpolation uint IsCutSurface : TEXCOORD8;
                 uint2 atlasPosition,
                 uint2 pixel)
             {
+                float footCoverage = 0.0;
                 bool aboveOpen = !HasNeighbor(neighborMask, NORTH_BIT);
                 bool rightOpen = !HasNeighbor(neighborMask, EAST_BIT);
                 bool leftOpen = !HasNeighbor(neighborMask, WEST_BIT);
                 bool hasFoot = footBlockId != 0u && footBlockId < (uint)_BlockDatabaseCount;
-                uint footY = isLowerHalf != 0u ? 28u : 44u;
+                uint footY = isLowerHalf != 0u ? 49u : 77u;
                 uint2 footAtlasPosition = uint2(0, 0);
                 if (hasFoot)
                     footAtlasPosition = UnpackAtlasPosition(_BlockDatabase[footBlockId].AtlasPosition);
 
                 if (leftOpen)
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(56, 8), uint2(0, 16), uint2(4, 32));
+                        uint2(98, 14), uint2(0, 28), uint2(7, 56));
 
                 if (rightOpen)
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(60, 8), uint2(28, 16), uint2(4, 32));
+                        uint2(105, 14), uint2(49, 28), uint2(7, 56));
 
                 if (aboveOpen)
                     ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(32, 40), uint2(0, 16), uint2(32, 4));
+                        uint2(56, 70), uint2(0, 28), uint2(56, 7));
 
                 if (hasFoot)
-                    ApplyOverlay(color, normalOS, footAtlasPosition, pixel,
-                        uint2(32, 44), uint2(0, footY), uint2(32, 4));
+                    footCoverage += (1.0 - footCoverage) * ApplyOverlay(color, normalOS, footAtlasPosition, pixel,
+                        uint2(56, 77), uint2(0, footY), uint2(56, 7));
 
                 if (aboveOpen && leftOpen)
-                    ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(40, 16), uint2(0, 16), uint2(4, 4));
+                    footCoverage *= 1.0 - ApplyOverlay(color, normalOS, atlasPosition, pixel,
+                        uint2(70, 28), uint2(0, 28), uint2(7, 7));
 
                 if (aboveOpen && rightOpen)
-                    ApplyOverlay(color, normalOS, atlasPosition, pixel,
-                        uint2(44, 16), uint2(28, 16), uint2(4, 4));
+                    footCoverage *= 1.0 - ApplyOverlay(color, normalOS, atlasPosition, pixel,
+                        uint2(77, 28), uint2(49, 28), uint2(7, 7));
 
                 if (hasFoot && leftOpen)
-                    ApplyOverlay(color, normalOS, footAtlasPosition, pixel,
-                        uint2(40, 20), uint2(0, footY), uint2(4, 4));
+                    footCoverage += (1.0 - footCoverage) * ApplyOverlay(color, normalOS, footAtlasPosition, pixel,
+                        uint2(70, 35), uint2(0, footY), uint2(7, 7));
 
                 if (hasFoot && rightOpen)
-                    ApplyOverlay(color, normalOS, footAtlasPosition, pixel,
-                        uint2(44, 20), uint2(28, footY), uint2(4, 4));
+                    footCoverage += (1.0 - footCoverage) * ApplyOverlay(color, normalOS, footAtlasPosition, pixel,
+                        uint2(77, 35), uint2(49, footY), uint2(7, 7));
+                return footCoverage;
             }
 
             // ============================================================
@@ -649,10 +652,14 @@ nointerpolation uint IsCutSurface : TEXCOORD8;
 
                 uint2 pixel = uint2(
                     localX, input.FaceIndex * TILE_HEIGHT + TILE_HEIGHT - 1u - localY);
+                // Side mask bit 4: lower texture of a pair across the cell boundary.
+                bool joinedLower = input.FaceIndex == 1u && (input.NeighborMask & 16u) != 0u;
+                if (joinedLower) pixel.y += TILE_HEIGHT;
                 int3 atlasPixel = GetAtlasPixel(atlasPosition, pixel);
 
                 float4 color = _BlockAtlas.Load(atlasPixel);
                 float3 normalOS = DecodeObjectNormal(_BlockNormalAtlas.Load(atlasPixel));
+                float footCoverage = 0.0;
 
                 if (input.FaceIndex == 0u)
                 {
@@ -663,13 +670,13 @@ nointerpolation uint IsCutSurface : TEXCOORD8;
                     if (input.FootBlockId != 0u && input.FootBlockId < (uint)_BlockDatabaseCount)
                         ApplyOverlay(color, normalOS,
                             UnpackAtlasPosition(_BlockDatabase[input.FootBlockId].AtlasPosition), pixel,
-                            uint2(32, 44), uint2(0, 12), uint2(32, 4));
+                            uint2(56, 77), uint2(0, 21), uint2(56, 7));
                 }
                 else
                 {
-                    ApplySideOverlays(
+                    footCoverage = ApplySideOverlays(
                         color, normalOS, input.NeighborMask,
-                        input.FootBlockId, input.FootAtHalfHeight, atlasPosition, pixel);
+                        input.FootBlockId, joinedLower ? 0u : input.FootAtHalfHeight, atlasPosition, pixel);
                 }
 
                 #if defined(_DEBUG_NORMALS)
@@ -720,8 +727,23 @@ nointerpolation uint IsCutSurface : TEXCOORD8;
 
                 float sunVisibility = GetSunVisibility(input.LightData);
                 if (input.IsCutSurface == 0u)
-                    sunVisibility = GpuSunVisibility(input.ProjectionPosition,input.ShadowReceiverHeight,
-                        input.FaceIndex == 0u ? float3(0,1,0) : _SideFaceNormal,sunVisibility);
+                {
+                    float3 faceNormal = input.FaceIndex == 0u ? float3(0,1,0) : _SideFaceNormal;
+                    float lift = 0;
+                    // Painted facets can face the sun even when the wall faces
+                    // away. Sample above its lip so the owner can't shadow them.
+                    // Foot overlays belong to the ground and must retain the wall's cast shadow.
+                    if (input.FaceIndex != 0u && footCoverage < .5 && directIntensity > 0 &&
+                        dot(faceNormal, _GpuSunDirection.xyz) < 0 && _GpuSunDirection.y > 0)
+                    {
+                        float cap = floor(input.ShadowReceiverHeight - (localUv.y - .5) * .5)
+                            + ((input.FootAtHalfHeight & 1u) != 0u ? .5 : 1.0);
+                        if (joinedLower) cap += .5;
+                        lift = max(0, cap - input.ShadowReceiverHeight) + .02;
+                    }
+                    sunVisibility = GpuSunVisibility(input.ProjectionPosition + float2(0, lift),
+                        input.ShadowReceiverHeight + lift, faceNormal, sunVisibility);
+                }
 
                 float ambientVisibility = lerp(
                     MINIMUM_AMBIENT_VISIBILITY,

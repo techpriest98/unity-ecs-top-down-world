@@ -48,7 +48,7 @@ MonoBehaviour:
     Position: {x: 169.59999, y: 424.80002}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:77adb5827fab8460a86489397cb98f59
-    Position: {x: 1024.7999, y: 548.8}
+    Position: {x: 1030.3999, y: 649.60004}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:8402cdd43bb1b4a2292bccb46ec042db
     Position: {x: 983.2, y: -178.40001}
@@ -69,7 +69,7 @@ MonoBehaviour:
     Position: {x: -281.59998, y: 187.2}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: cursor
-    Position: {x: 1032, y: 386.40002}
+    Position: {x: 1036, y: 513.60004}
   - ItemGuid: 22b3719fb2c9947c28e5c2258dc66c34
     NodeKey: asset:7dc7a1efda854d5290b14046cb14914a
     Position: {x: 987.2, y: 109.59999}
@@ -624,7 +624,7 @@ MonoBehaviour:
     Position: {x: 58.4, y: 4.799999}
   - ItemGuid: d011a100000000000000000000000002
     NodeKey: asset:d011a100000000000000000000000019
-    Position: {x: 448.8, y: -76}
+    Position: {x: 448.80002, y: -76}
   - ItemGuid: d011a100000000000000000000000002
     NodeKey: asset:d011a10000000000000000000000001a
     Position: {x: 824, y: -76.8}

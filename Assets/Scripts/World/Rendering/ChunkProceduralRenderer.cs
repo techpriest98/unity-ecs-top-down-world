@@ -247,7 +247,7 @@ namespace Game.World.Rendering
             PrepareTerrainDepth();
             if (Instance != this || !isActiveAndEnabled) return;
             if (!WorldRenderDebug.ProjectionRequired) return;
-            var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            var world = Game.Scenes.GameSessionWorld.ActiveWorld;
             if (world != null && world.IsCreated &&
                 world.GetExistingSystemManaged<Unity.Entities.SimulationSystemGroup>() is { Enabled: true })
             {

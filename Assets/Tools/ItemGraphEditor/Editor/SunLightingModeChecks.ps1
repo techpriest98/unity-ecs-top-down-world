@@ -11,7 +11,8 @@ if(!$body){throw 'Production directional trace missing'}
 $body=$body.Replace('[loop]','') -replace '\b(float3|int3)\(', 'new $1('
 $body=$body -replace '\b2u\b','2' -replace '\b0u\b','0'
 $body=$body -replace '(?<![\w.])(\d*\.\d+|\d+e\d+)(?![\w.])','${1}f'
-$mathPath='C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Managed/UnityEngine/UnityEngine.MathematicsModule.dll'
+$version=(Get-Content (Join-Path $root '../ProjectSettings/ProjectVersion.txt') -First 1).Split(' ')[-1]
+$mathPath="C:/Program Files/Unity/Hub/Editor/$version/Editor/Data/Managed/UnityEngine/UnityEngine.MathematicsModule.dll"
 Add-Type -Path $mathPath
 $source=@'
 using System;
@@ -71,7 +72,7 @@ if($chunks -notmatch 'shadowState.CpuShadowsDisabled \|\| IsSunVisible' -or
 'PASS independent CPU/GPU modes, actual CPU ray/queue bypass, re-enable invalidation, cached sun and shared silhouette contracts. Loading time/FPS need in-game measurements.'
 if($cache -notmatch 'new ComputeBuffer\(count' -or
  $compute -notmatch 'uint3\(size,size\*2,size\)' -or
- $shader -notmatch 'if \(bound >= radius\) return legacy' -or
+ $shader -notmatch 'if \(bound >= radius\) return min\(legacy, CoarseTreeSunVisibility\(projection, height\)\)' -or
  $shader -notmatch 'smoothstep\(radius-1,radius,bound\)' -or
  $shader -notmatch 'length\(receiver.xz\)>=max\(8,_DetailedLightingRadius\)') {
  throw 'GPU sun must use the configurable radius and matching dynamic cache dimensions'

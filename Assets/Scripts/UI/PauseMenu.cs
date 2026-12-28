@@ -1,4 +1,5 @@
 using System;
+using Game.Scenes;
 using Game.World.Generation;
 using Game.World.Saving;
 using TMPro;
@@ -63,7 +64,7 @@ namespace Game.UI
             if (isLeaving || IsPaused || pausePanel == null)
                 return;
 
-            Unity.Entities.World world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            Unity.Entities.World world = GameSessionWorld.ActiveWorld;
             if (world == null || !world.IsCreated) return;
 
             SimulationSystemGroup group = world.GetExistingSystemManaged<SimulationSystemGroup>();
@@ -125,13 +126,11 @@ namespace Game.UI
                     return;
                 }
 
-                AsyncOperation operation = SceneManager.LoadSceneAsync(mainMenuSceneName, LoadSceneMode.Single);
+                AsyncOperation operation = GameSessionWorld.LoadMainMenu(mainMenuSceneName);
 
                 if (operation == null)
                     throw new InvalidOperationException("Scene loading did not start.");
 
-                // The scene owns this controller, so completion must not depend on its lifetime.
-                operation.completed += _ => ResetGameWorld(worldToDispose);
             }
             catch (Exception exception)
             {
@@ -139,30 +138,6 @@ namespace Game.UI
                 formGroup.interactable = wasInteractable;
                 errorText.text = "Could not open the main menu. Please try again.";
                 Debug.LogException(exception, this);
-            }
-        }
-
-        private static void ResetGameWorld(Unity.Entities.World oldWorld)
-        {
-            WorldLaunchRequest.Reset();
-            try
-            {
-                if (oldWorld != null && oldWorld.IsCreated)
-                {
-                    ScriptBehaviourUpdateOrder.RemoveWorldFromCurrentPlayerLoop(oldWorld);
-                    oldWorld.Dispose();
-                }
-
-                Unity.Entities.World current = Unity.Entities.World.DefaultGameObjectInjectionWorld;
-                if (current == null || !current.IsCreated)
-                {
-                    Unity.Entities.World.DefaultGameObjectInjectionWorld = null;
-                    DefaultWorldInitialization.Initialize("Default World");
-                }
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
             }
         }
 

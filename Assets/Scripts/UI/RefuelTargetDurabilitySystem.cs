@@ -76,7 +76,7 @@ namespace Game.UI
                     if (action == null || !action.CanInspect(EntityManager, player, entry.SourceSlot, entry.SourceItem, entry.Target, entry.TargetPosition)) continue;
                     var world = EntityManager.GetComponentData<WorldItem>(entry.Target);
                     if (!ItemDefinitionReference.TryGet(references, world.Instance.DefinitionId, out var definition) || definition.WorldSprite == null) continue;
-                    var anchor = LabelAnchor(entry.TargetPosition, direction, definition.WorldSprite.rect.height / 32f, Shader.GetGlobalFloat(DepthOrigin));
+                    var anchor = LabelAnchor(entry.TargetPosition, direction, definition.WorldSprite.rect.height / BlockAtlasSettings.WorldItemPixelsPerUnit, Shader.GetGlobalFloat(DepthOrigin));
                     var screen = camera.WorldToScreenPoint(anchor);
                     if (screen.z <= 0 || screen.x < 0 || screen.x > Screen.width || screen.y < 0 || screen.y > Screen.height) continue;
                     if (canvasObject == null) CreateLabel();

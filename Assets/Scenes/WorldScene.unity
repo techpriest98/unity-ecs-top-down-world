@@ -748,8 +748,8 @@ MonoBehaviour:
   playerLocalShadows: 1
   playerLocalShadowStrength: 1
   playerLocalShadowRadiusPadding: 1.2
-  blockAtlas: {fileID: 2800000, guid: caf39e18ac09544eb9b2d58568b020f8, type: 3}
-  blockNormalAtlas: {fileID: 2800000, guid: 5651b7213f69a4275ade1f5005a192c2, type: 3}
+  blockAtlas: {fileID: 2800000, guid: 6eef6490fb194301abea3f8d23e6de01, type: 3}
+  blockNormalAtlas: {fileID: 2800000, guid: db1ba484f67c4893945ae1c6014549a0, type: 3}
   blockDatabase: {fileID: 11400000, guid: 4fb11d0e05fb84bf0a6c7d04dd2f682a, type: 2}
 --- !u!4 &1238157590
 Transform:

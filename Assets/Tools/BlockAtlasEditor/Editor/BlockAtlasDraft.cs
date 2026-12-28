@@ -20,7 +20,7 @@ namespace Game.EditorTools.BlockAtlas
         public BlockId Id;
         public int MaxDurability;
         // Editor-owned pixels. Origin: top left. Never writes the runtime database.
-        public Color32[] Pixels = new Color32[64 * 48];
+        public Color32[] Pixels = new Color32[BlockAtlasLayout.Width * BlockAtlasLayout.Height];
         public Color32[] NormalPixels;
 
         public static Color32 NorthNormal
@@ -47,17 +47,17 @@ namespace Game.EditorTools.BlockAtlas
                 RectInt area = BlockAtlasLayout.Elements[i].Source;
                 for (int y = area.yMin; y < area.yMax; y++)
                 for (int x = area.xMin; x < area.xMax; x++)
-                    NormalPixels[y * 64 + x] = color;
+                    NormalPixels[y * BlockAtlasLayout.Width + x] = color;
             }
         }
 
         public bool EnsureNormals()
         {
-            if (NormalPixels != null && NormalPixels.Length == 64 * 48) return false;
-            NormalPixels = new Color32[64 * 48];
-            for (int y = 0; y < 48; y++)
-            for (int x = 0; x < 64; x++)
-                NormalPixels[y * 64 + x] = new Color32(128, 128, 255, (byte)(x < 32 ? 255 : 0));
+            if (NormalPixels != null && NormalPixels.Length == BlockAtlasLayout.Width * BlockAtlasLayout.Height) return false;
+            NormalPixels = new Color32[BlockAtlasLayout.Width * BlockAtlasLayout.Height];
+            for (int y = 0; y < BlockAtlasLayout.Height; y++)
+            for (int x = 0; x < BlockAtlasLayout.Width; x++)
+                NormalPixels[y * BlockAtlasLayout.Width + x] = new Color32(128, 128, 255, (byte)(x < BlockAtlasLayout.FaceWidth ? 255 : 0));
             FillTopNormals();
             return true;
         }
@@ -79,33 +79,34 @@ namespace Game.EditorTools.BlockAtlas
 
     public static class BlockAtlasLayout
     {
-        public const int Width = 64;
-        public const int Height = 48;
+        public const int FaceWidth = 56;
+        public const int Width = 112;
+        public const int Height = 84;
         public static readonly AtlasElement[] Elements =
         {
-            new AtlasElement("Top", 0,0,32,16, 0,0),
-            new AtlasElement("Side Upper", 0,16,32,16, 0,16),
-            new AtlasElement("Side Lower", 0,32,32,16, 0,32),
-            new AtlasElement("Top / Back", 32,0,32,4, 0,0),
-            new AtlasElement("Top / Front", 32,4,32,4, 0,12),
-            new AtlasElement("Top / Left", 32,8,4,16, 0,0),
-            new AtlasElement("Top / Right", 36,8,4,16, 28,0),
-            new AtlasElement("Top / Outer TL", 40,8,4,4, 0,0),
-            new AtlasElement("Top / Outer TR", 44,8,4,4, 28,0),
-            new AtlasElement("Top / Outer BL", 48,8,4,4, 0,12),
-            new AtlasElement("Top / Outer BR", 52,8,4,4, 28,12),
-            new AtlasElement("Top / Inner TL", 40,12,4,4, 0,0),
-            new AtlasElement("Top / Inner TR", 44,12,4,4, 28,0),
-            new AtlasElement("Top / Inner BL", 48,12,4,4, 0,12),
-            new AtlasElement("Top / Inner BR", 52,12,4,4, 28,12),
-            new AtlasElement("Side / Top Left", 40,16,4,4, 0,16),
-            new AtlasElement("Side / Top Right", 44,16,4,4, 28,16),
-            new AtlasElement("Side / Bottom Left", 40,20,4,4, 0,44),
-            new AtlasElement("Side / Bottom Right", 44,20,4,4, 28,44),
-            new AtlasElement("Side / Left", 56,8,4,32, 0,16),
-            new AtlasElement("Side / Right", 60,8,4,32, 28,16),
-            new AtlasElement("Side / Top", 32,40,32,4, 0,16),
-            new AtlasElement("Side / Bottom", 32,44,32,4, 0,44)
+            new AtlasElement("Top", 0,0,56,28, 0,0),
+            new AtlasElement("Side Upper", 0,28,56,28, 0,28),
+            new AtlasElement("Side Lower", 0,56,56,28, 0,56),
+            new AtlasElement("Top / Back", 56,0,56,7, 0,0),
+            new AtlasElement("Top / Front", 56,7,56,7, 0,21),
+            new AtlasElement("Top / Left", 56,14,7,28, 0,0),
+            new AtlasElement("Top / Right", 63,14,7,28, 49,0),
+            new AtlasElement("Top / Outer TL", 70,14,7,7, 0,0),
+            new AtlasElement("Top / Outer TR", 77,14,7,7, 49,0),
+            new AtlasElement("Top / Outer BL", 84,14,7,7, 0,21),
+            new AtlasElement("Top / Outer BR", 91,14,7,7, 49,21),
+            new AtlasElement("Top / Inner TL", 70,21,7,7, 0,0),
+            new AtlasElement("Top / Inner TR", 77,21,7,7, 49,0),
+            new AtlasElement("Top / Inner BL", 84,21,7,7, 0,21),
+            new AtlasElement("Top / Inner BR", 91,21,7,7, 49,21),
+            new AtlasElement("Side / Top Left", 70,28,7,7, 0,28),
+            new AtlasElement("Side / Top Right", 77,28,7,7, 49,28),
+            new AtlasElement("Side / Bottom Left", 70,35,7,7, 0,77),
+            new AtlasElement("Side / Bottom Right", 77,35,7,7, 49,77),
+            new AtlasElement("Side / Left", 98,14,7,56, 0,28),
+            new AtlasElement("Side / Right", 105,14,7,56, 49,28),
+            new AtlasElement("Side / Top", 56,70,56,7, 0,28),
+            new AtlasElement("Side / Bottom", 56,77,56,7, 0,77)
         };
 
         // Paint overlays first, then corners. Base textures remain separate.
@@ -163,7 +164,7 @@ namespace Game.EditorTools.BlockAtlas
         public static Color32[] Compose(BlockAtlasEntry block, BlockAtlasEntry foot,
             bool[] solid, bool above)
         {
-            var result = new Color32[32 * 48];
+            var result = new Color32[FaceWidth * Height];
             foreach (int i in DrawOrder)
             {
                 if (!Visible(i, solid, above, foot != null)) continue;
@@ -175,10 +176,10 @@ namespace Game.EditorTools.BlockAtlas
                     int dx = element.Destination.x + x, dy = element.Destination.y + y;
                     bool edge = (i >= 3 && i <= 6) || i >= 19;
                     if (edge && CornerCovers(i, dx, dy, solid, above, foot != null)) continue;
-                    Color src = pixels[(element.Source.y + y) * 64 + element.Source.x + x];
-                    Color dst = result[dy * 32 + dx];
+                    Color src = pixels[(element.Source.y + y) * Width + element.Source.x + x];
+                    Color dst = result[dy * FaceWidth + dx];
                     float a = src.a + dst.a * (1 - src.a);
-                    result[dy * 32 + dx] = a <= 0 ? Color.clear : new Color(
+                    result[dy * FaceWidth + dx] = a <= 0 ? Color.clear : new Color(
                         (src.r * src.a + dst.r * dst.a * (1 - src.a)) / a,
                         (src.g * src.a + dst.g * dst.a * (1 - src.a)) / a,
                         (src.b * src.a + dst.b * dst.a * (1 - src.a)) / a, a);

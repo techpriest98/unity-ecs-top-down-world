@@ -77,7 +77,7 @@ namespace Game.Items.Skills
                         selection.Id, out definition) || definition.WorldSprite == null ||
                     (selection.Kind == PlacementSelectionKind.Structure && !definition.IsStructure)) return false;
                 return HasClearColumn(manager, owner, coordinate, surface,
-                    definition.WorldSpriteUpright ? math.max(.16f, definition.WorldSprite.rect.height / 32f) : .16f);
+                    definition.WorldSpriteUpright ? math.max(.16f, definition.WorldSprite.rect.height / BlockAtlasSettings.WorldItemPixelsPerUnit) : .16f);
             }
             if (selection.Id != (int)StructureDefinitionId.Pine) return false;
             var config = PineTreeTest.Active;

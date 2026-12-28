@@ -68,10 +68,10 @@ Shader "Game/World/ChunkWaterProcedural"
             // Constants
             // ============================================================
 
-            static const uint TILE_WIDTH = 32;
-            static const uint TILE_HEIGHT = 16;
-            static const uint ATLAS_GROUP_WIDTH = 64;
-            static const uint ATLAS_GROUP_HEIGHT = 48;
+            static const uint TILE_WIDTH = 56;
+            static const uint TILE_HEIGHT = 28;
+            static const uint ATLAS_GROUP_WIDTH = 112;
+            static const uint ATLAS_GROUP_HEIGHT = 84;
             static const float MINIMUM_AMBIENT_VISIBILITY = 0.08;
             static const uint OPTICAL_DEPTH_MASK = 0xFF;
             static const uint TOP_INSET_FLAG = 1u << 8;

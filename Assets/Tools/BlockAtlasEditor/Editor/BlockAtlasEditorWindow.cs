@@ -48,6 +48,17 @@ namespace Game.EditorTools.BlockAtlas
 
         private void OnEnable()
         {
+            if (draft == null || AssetDatabase.GetAssetPath(draft) == "Assets/Tools/BlockAtlasEditor/Editor/BlockAtlasDraft.asset")
+            {
+                draft = AssetDatabase.LoadAssetAtPath<BlockAtlasDraft>("Assets/Tools/BlockAtlasEditor/Editor/BlockAtlasDraft56.asset");
+                selected = 2;
+                footIndex = -1;
+            }
+            if (source == null) source = AssetDatabase.LoadAssetAtPath<BlockDatabase>("Assets/Configs/BlockDatabase.asset");
+            if (gameColorAtlas == null || gameColorAtlas.name == "BlockAtlas")
+                gameColorAtlas = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/World/BlockAtlas56.png");
+            if (gameNormalAtlas == null || gameNormalAtlas.name == "BlockAtlas_Normal")
+                gameNormalAtlas = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/World/BlockAtlas56_Normal.png");
             Undo.undoRedoPerformed += Repaint;
             if (!string.IsNullOrEmpty(referenceFilePath)) LoadReferenceFile(referenceFilePath);
         }
@@ -73,6 +84,11 @@ namespace Game.EditorTools.BlockAtlas
                 (EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isPlaying)))
             {
                 Toolbar();
+                if (LegacyDraft)
+                {
+                    EditorGUILayout.HelpBox("This draft uses the old layout. Select BlockAtlasDraft56 or create a new draft.", MessageType.Warning);
+                    return;
+                }
                 DrawGameTargets();
                 if (draft == null)
                 {
@@ -98,6 +114,9 @@ namespace Game.EditorTools.BlockAtlas
             if (Event.current.rawType == EventType.MouseUp) EndStroke();
         }
 
+        private bool LegacyDraft => draft != null && draft.Blocks.Any(b =>
+            b.Pixels == null || b.Pixels.Length != BlockAtlasLayout.Width * BlockAtlasLayout.Height);
+
         private void Toolbar()
         {
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
@@ -115,9 +134,9 @@ namespace Game.EditorTools.BlockAtlas
                     }
                 }
                 source = (BlockDatabase)EditorGUILayout.ObjectField(source, typeof(BlockDatabase), false, GUILayout.Width(170));
-                using (new EditorGUI.DisabledScope(draft == null || source == null))
+                using (new EditorGUI.DisabledScope(draft == null || LegacyDraft || source == null))
                     if (GUILayout.Button("Import IDs", EditorStyles.toolbarButton)) ImportIds();
-                using (new EditorGUI.DisabledScope(draft == null))
+                using (new EditorGUI.DisabledScope(draft == null || LegacyDraft))
                 {
                     if (GUILayout.Button("Add block", EditorStyles.toolbarButton)) AddBlock();
                     if (GUILayout.Button("Save draft", EditorStyles.toolbarButton)) AssetDatabase.SaveAssets();
@@ -136,10 +155,67 @@ namespace Game.EditorTools.BlockAtlas
                 gameNormalAtlas = (Texture2D)EditorGUILayout.ObjectField(
                     "Game normals", gameNormalAtlas, typeof(Texture2D), false);
                 if (GUILayout.Button("Use scene renderer", GUILayout.Width(140))) UseSceneRenderer();
+                using (new EditorGUI.DisabledScope(draft == null || source == null || !gameColorAtlas || !gameNormalAtlas))
+                    if (GUILayout.Button("Import from Game")) ImportGame();
                 using (new EditorGUI.DisabledScope(draft == null || draft.Blocks.Count == 0 ||
                     source == null || gameColorAtlas == null || gameNormalAtlas == null))
                     if (GUILayout.Button("Apply to Game", GUILayout.Width(120))) ApplyToGame();
             }
+        }
+
+        private static Color32[] ReadAtlas(Texture2D asset, out int width, out int height)
+        {
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+            try
+            {
+                if (!texture.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(asset))))
+                    throw new InvalidDataException("Cannot read " + asset.name);
+                width = texture.width;
+                height = texture.height;
+                return texture.GetPixels32();
+            }
+            finally { DestroyImmediate(texture); }
+        }
+
+        private void ImportGame()
+        {
+            try
+            {
+                const int w = BlockAtlasLayout.Width, h = BlockAtlasLayout.Height;
+                var color = ReadAtlas(gameColorAtlas, out int width, out int height);
+                var normal = ReadAtlas(gameNormalAtlas, out int nw, out int nh);
+                if (gameColorAtlas == gameNormalAtlas || width != nw || height != nh || width % w != 0 || height % h != 0)
+                    throw new InvalidDataException("Choose matching color and normal PNGs with 112x84 tiles.");
+                int columns = width / w;
+                var blocks = source.Blocks.Where(b => b.BlockId != BlockId.Air)
+                    .OrderBy(b => b.AtlasRow).ThenBy(b => b.AtlasColumn).ToArray();
+                if (blocks.Length == 0 || blocks.Select(b => b.BlockId).Distinct().Count() != blocks.Length)
+                    throw new InvalidDataException("Expected unique block IDs in the database.");
+                var entries = new System.Collections.Generic.List<BlockAtlasEntry>();
+                foreach (var block in blocks)
+                {
+                    int i = entries.Count;
+                    if (block.AtlasColumn != i % columns || block.AtlasRow != i / columns || i / columns >= height / h)
+                        throw new InvalidDataException("Expected consecutive atlas positions starting at (0,0). Check " + block.BlockId);
+                    var entry = new BlockAtlasEntry { Id = block.BlockId, MaxDurability = block.maxDurability,
+                        NormalPixels = new Color32[w * h] };
+                    for (int y = 0; y < h; y++)
+                    {
+                        int src = (height - 1 - (i / columns * h + y)) * width + i % columns * w;
+                        Array.Copy(color, src, entry.Pixels, y * w, w);
+                        Array.Copy(normal, src, entry.NormalPixels, y * w, w);
+                    }
+                    entries.Add(entry);
+                }
+                if (draft.Blocks.Count > 0 && !EditorUtility.DisplayDialog("Import from Game",
+                    "Replace all blocks and normals in " + draft.name + " with the selected game textures?", "Import", "Cancel")) return;
+                Change("Import game atlas");
+                draft.Columns = columns;
+                draft.Blocks = entries;
+                footIndex = -1;
+                selected = Mathf.Clamp(selected, 0, entries.Count - 1);
+            }
+            catch (Exception error) { EditorUtility.DisplayDialog("Import from Game", error.Message, "OK"); }
         }
 
         private void UseSceneRenderer()
@@ -161,6 +237,8 @@ namespace Game.EditorTools.BlockAtlas
         private static string GameTexturePath(Texture2D texture)
         {
             string path = AssetDatabase.GetAssetPath(texture);
+            if (path == "Assets/Art/World/BlockAtlas.png" || path == "Assets/Art/World/BlockAtlas_Normal.png")
+                throw new InvalidOperationException("Select the 56 PPU game atlas instead of the legacy atlas.");
             if (!path.StartsWith("Assets/", StringComparison.Ordinal) ||
                 !path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Choose existing PNG texture assets inside Assets.");
@@ -224,7 +302,7 @@ namespace Game.EditorTools.BlockAtlas
                 int columns = Mathf.Clamp(draft.Columns, 1, 64);
                 ValidateGameMapping(columns);
                 int rows = (draft.Blocks.Count + columns - 1) / columns;
-                int width = columns * 64, height = rows * 48;
+                int width = columns * BlockAtlasLayout.Width, height = rows * BlockAtlasLayout.Height;
                 if (height > 16384 || width > SystemInfo.maxTextureSize || height > SystemInfo.maxTextureSize)
                     throw new InvalidOperationException("Atlas exceeds supported texture dimensions.");
                 var pixels = new Color32[width * height];
@@ -233,11 +311,11 @@ namespace Game.EditorTools.BlockAtlas
                 {
                     var block = draft.Blocks[i];
                     if (block.EnsureNormals()) EditorUtility.SetDirty(draft);
-                    for (int y = 0; y < 48; y++)
+                    for (int y = 0; y < BlockAtlasLayout.Height; y++)
                     {
-                        int destination = ((i / columns) * 48 + y) * width + (i % columns) * 64;
-                        Array.Copy(block.Pixels, y * 64, pixels, destination, 64);
-                        Array.Copy(block.NormalPixels, y * 64, normals, destination, 64);
+                        int destination = ((i / columns) * BlockAtlasLayout.Height + y) * width + (i % columns) * BlockAtlasLayout.Width;
+                        Array.Copy(block.Pixels, y * BlockAtlasLayout.Width, pixels, destination, BlockAtlasLayout.Width);
+                        Array.Copy(block.NormalPixels, y * BlockAtlasLayout.Width, normals, destination, BlockAtlasLayout.Width);
                     }
                 }
                 UpdateTexture(ref texture, pixels, width, height);
@@ -353,7 +431,7 @@ namespace Game.EditorTools.BlockAtlas
                             {
                                 int sx = x, sy = y;
                                 MapPaintPixel(ref sx, ref sy);
-                                if (MaskAllows(sx, sy)) ActivePixels(owner)[sy * 64 + sx] = PaintColor(sx, erase);
+                                if (MaskAllows(sx, sy)) ActivePixels(owner)[sy * BlockAtlasLayout.Width + sx] = PaintColor(sx, erase);
                             }
                     }
                 }
@@ -361,7 +439,7 @@ namespace Game.EditorTools.BlockAtlas
                 GUILayout.Label("Seamless view", EditorStyles.boldLabel);
                 using (new EditorGUI.DisabledScope(element > 2 || atlasView))
                 {
-                    GUILayout.Label(element == 0 ? "Top: 32 x 16" : "Side: full 32 x 32", EditorStyles.miniLabel);
+                    GUILayout.Label(element == 0 ? "Top: 56 x 28" : "Side: full 56 x 56", EditorStyles.miniLabel);
                     bool ox = element == 0 ? topOffsetX : sideOffsetX;
                     bool oy = element == 0 ? topOffsetY : sideOffsetY;
                     GUILayout.Label($"X: {(ox ? "on" : "off")} / Y: {(oy ? "on" : "off")}", EditorStyles.miniLabel);
@@ -370,7 +448,7 @@ namespace Game.EditorTools.BlockAtlas
                     if (GUILayout.Button("Offset XY / 2")) OffsetBase(true, true);
                 }
                 GUILayout.Label("Preview only. Atlas view and export keep original coordinates.", EditorStyles.wordWrappedMiniLabel);
-                if (GUILayout.Button("Import 64x48 PNG")) ImportTile();
+                if (GUILayout.Button("Import 112x84 PNG")) ImportTile();
                 GUILayout.Space(12);
                 GUILayout.Label("LMB: paint\nRMB: erase\nAlt + LMB: pick color\nCtrl/Cmd + Z: undo", EditorStyles.wordWrappedMiniLabel);
                 GUILayout.Space(12);
@@ -394,7 +472,7 @@ namespace Game.EditorTools.BlockAtlas
         private Color32 PaintColor(int atlasX, bool clear)
         {
             if (!normalMode) return clear ? Color.clear : brushColor;
-            if (clear) return new Color32(128, 128, 255, (byte)(atlasX < 32 ? 255 : 0));
+            if (clear) return new Color32(128, 128, 255, (byte)(atlasX < BlockAtlasLayout.FaceWidth ? 255 : 0));
             Color result = normalColor;
             result.a = 1;
             return result;
@@ -474,11 +552,11 @@ namespace Game.EditorTools.BlockAtlas
                 GUILayout.Label(owner == null ? "Select a foot block to paint this overlay." : "Painting: " + owner.Id + " / " + BlockAtlasLayout.Elements[element].Name);
                 if (!Visible()) GUILayout.Label("Hidden by neighbors. Change variation or use Atlas view.", EditorStyles.wordWrappedMiniLabel);
                 canvasScroll = EditorGUILayout.BeginScrollView(canvasScroll, GUILayout.ExpandHeight(true));
-                int width = atlasView ? 64 : 32;
+                int width = atlasView ? BlockAtlasLayout.Width : BlockAtlasLayout.FaceWidth;
                 Color32[] pixels = atlasView ? ActivePixels(draft.Blocks[selected]) : BlockAtlasLayout.Compose(
                     PreviewBlock(), footIndex >= 0 ? DisplayBlock(draft.Blocks[footIndex]) : null, solid, above);
-                UpdateTexture(ref canvasTexture, pixels, width, 48);
-                Rect rect = GUILayoutUtility.GetRect(width * zoom, 48 * zoom, GUILayout.ExpandWidth(false), GUILayout.ExpandHeight(false));
+                UpdateTexture(ref canvasTexture, pixels, width, BlockAtlasLayout.Height);
+                Rect rect = GUILayoutUtility.GetRect(width * zoom, BlockAtlasLayout.Height * zoom, GUILayout.ExpandWidth(false), GUILayout.ExpandHeight(false));
                 DrawChecker(rect, zoom * 4);
                 GUI.DrawTexture(rect, canvasTexture, ScaleMode.StretchToFill, true);
                 AtlasElement part = BlockAtlasLayout.Elements[element];
@@ -640,13 +718,13 @@ namespace Game.EditorTools.BlockAtlas
                 if (GUILayout.Button("Back to painting", GUILayout.Width(150))) pickFromAtlas = false;
                 int columns = Mathf.Clamp(draft.Columns, 1, 64);
                 int rows = (draft.Blocks.Count + columns - 1) / columns;
-                int width = columns * 64, height = rows * 48;
+                int width = columns * BlockAtlasLayout.Width, height = rows * BlockAtlasLayout.Height;
                 var pixels = new Color32[width * height];
                 for (int i = 0; i < draft.Blocks.Count; i++)
                 {
                     Color32[] sourcePixels = ActivePixels(draft.Blocks[i]);
-                    for (int y = 0; y < 48; y++)
-                        Array.Copy(sourcePixels, y * 64, pixels, ((i / columns) * 48 + y) * width + (i % columns) * 64, 64);
+                    for (int y = 0; y < BlockAtlasLayout.Height; y++)
+                        Array.Copy(sourcePixels, y * BlockAtlasLayout.Width, pixels, ((i / columns) * BlockAtlasLayout.Height + y) * width + (i % columns) * BlockAtlasLayout.Width, BlockAtlasLayout.Width);
                 }
                 UpdateTexture(ref canvasTexture, pixels, width, height);
                 atlasPickScroll = EditorGUILayout.BeginScrollView(atlasPickScroll, GUILayout.ExpandHeight(true));
@@ -659,7 +737,7 @@ namespace Game.EditorTools.BlockAtlas
                 {
                     int x = Mathf.FloorToInt((e.mousePosition.x - rect.x) / scale);
                     int y = Mathf.FloorToInt((e.mousePosition.y - rect.y) / scale);
-                    int blockIndex = (y / 48) * columns + x / 64;
+                    int blockIndex = (y / BlockAtlasLayout.Height) * columns + x / BlockAtlasLayout.Width;
                     if (x >= 0 && x < width && y >= 0 && y < height && blockIndex < draft.Blocks.Count)
                         PickColor(pixels[y * width + x]);
                     e.Use();
@@ -722,7 +800,7 @@ namespace Game.EditorTools.BlockAtlas
                 int sx = sourceRect.x + target.x - bounds.x;
                 int sy = sourceRect.y + target.y - bounds.y;
                 MapPaintPixel(ref sx, ref sy);
-                if (MaskAllows(sx, sy)) ActivePixels(owner)[sy * 64 + sx] = PaintColor(sx, clear);
+                if (MaskAllows(sx, sy)) ActivePixels(owner)[sy * BlockAtlasLayout.Width + sx] = PaintColor(sx, clear);
             }
         }
         // Anchor the checker to pixels, not to the moving brush: repeated passes
@@ -759,12 +837,12 @@ namespace Game.EditorTools.BlockAtlas
 
         private void MapBasePixel(ref int x, ref int y)
         {
-            bool top = y < 16;
-            int originY = top ? 0 : 16;
-            int height = top ? 16 : 32;
+            bool top = y < 28;
+            int originY = top ? 0 : 28;
+            int height = top ? 28 : BlockAtlasLayout.FaceWidth;
             bool ox = top ? topOffsetX : sideOffsetX;
             bool oy = top ? topOffsetY : sideOffsetY;
-            x = (x + (ox ? 16 : 0)) % 32;
+            x = (x + (ox ? 28 : 0)) % BlockAtlasLayout.FaceWidth;
             y = originY + (y - originY + (oy ? height / 2 : 0)) % height;
         }
 
@@ -773,12 +851,12 @@ namespace Game.EditorTools.BlockAtlas
             BlockAtlasEntry sourceBlock = DisplayBlock(draft.Blocks[selected]);
             if (!topOffsetX && !topOffsetY && !sideOffsetX && !sideOffsetY) return sourceBlock;
             var preview = new BlockAtlasEntry { Pixels = (Color32[])sourceBlock.Pixels.Clone() };
-            for (int y = 0; y < 48; y++)
-            for (int x = 0; x < 32; x++)
+            for (int y = 0; y < BlockAtlasLayout.Height; y++)
+            for (int x = 0; x < BlockAtlasLayout.FaceWidth; x++)
             {
                 int sx = x, sy = y;
                 MapBasePixel(ref sx, ref sy);
-                preview.Pixels[y * 64 + x] = sourceBlock.Pixels[sy * 64 + sx];
+                preview.Pixels[y * BlockAtlasLayout.Width + x] = sourceBlock.Pixels[sy * BlockAtlasLayout.Width + sx];
             }
             return preview;
         }
@@ -839,7 +917,7 @@ namespace Game.EditorTools.BlockAtlas
                 for (int i = 0; i < draft.Blocks.Count; i++)
                 {
                     var texture = thumbnails[i];
-                    UpdateTexture(ref texture, BlockAtlasLayout.Compose(DisplayBlock(draft.Blocks[i]), null, new bool[8], false), 32, 48);
+                    UpdateTexture(ref texture, BlockAtlasLayout.Compose(DisplayBlock(draft.Blocks[i]), null, new bool[8], false), BlockAtlasLayout.FaceWidth, BlockAtlasLayout.Height);
                     thumbnails[i] = texture;
                     using (new EditorGUILayout.VerticalScope(GUILayout.Width(95)))
                     {
@@ -875,23 +953,23 @@ namespace Game.EditorTools.BlockAtlas
         }
         private void ImportTile()
         {
-            string path = EditorUtility.OpenFilePanel("Import one 64x48 block atlas", "", "png");
+            string path = EditorUtility.OpenFilePanel("Import one 112x84 block atlas", "", "png");
             if (string.IsNullOrEmpty(path)) return;
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             try
             {
-                if (!texture.LoadImage(File.ReadAllBytes(path)) || texture.width != 64 || texture.height != 48)
-                    throw new InvalidDataException("Expected exactly 64 x 48 pixels in the new atlas layout.");
+                if (!texture.LoadImage(File.ReadAllBytes(path)) || texture.width != BlockAtlasLayout.Width || texture.height != BlockAtlasLayout.Height)
+                    throw new InvalidDataException("Expected exactly 112 x 84 pixels in the new atlas layout.");
                 Change("Import block pixels");
                 Color32[] pixels = texture.GetPixels32();
-                for (int y = 0; y < 48; y++) Array.Copy(pixels, (47 - y) * 64, ActivePixels(draft.Blocks[selected]), y * 64, 64);
+                for (int y = 0; y < BlockAtlasLayout.Height; y++) Array.Copy(pixels, (BlockAtlasLayout.Height - 1 - y) * BlockAtlasLayout.Width, ActivePixels(draft.Blocks[selected]), y * BlockAtlasLayout.Width, BlockAtlasLayout.Width);
             }
             catch (Exception ex) { Debug.LogException(ex); ShowNotification(new GUIContent(ex.Message)); }
             finally { DestroyImmediate(texture); }
         }
         [Serializable] private sealed class ExportMap
         {
-            public int Version = 1, BlockWidth = 64, BlockHeight = 48, Columns;
+            public int Version = 2, BlockWidth = BlockAtlasLayout.Width, BlockHeight = BlockAtlasLayout.Height, Columns;
             public string Origin = "top-left";
             public string ColorTexture = "BlockAtlas.png", NormalTexture = "BlockAtlas_Normal.png";
             public string NormalEncoding = "tangent-space RGB, +Y, alpha=overlay coverage";
@@ -910,7 +988,7 @@ namespace Game.EditorTools.BlockAtlas
             {
                 int columns = Mathf.Clamp(draft.Columns, 1, 64);
                 int rows = (draft.Blocks.Count + columns - 1) / columns;
-                int width = columns * 64, height = rows * 48;
+                int width = columns * BlockAtlasLayout.Width, height = rows * BlockAtlasLayout.Height;
                 var pixels = new Color32[width * height];
                 var normals = new Color32[width * height];
                 var map = new ExportMap { Columns = columns, Blocks = new ExportEntry[draft.Blocks.Count] };
@@ -919,8 +997,8 @@ namespace Game.EditorTools.BlockAtlas
                     var block = draft.Blocks[i];
                     int column = i % columns, row = i / columns;
                     if (block.EnsureNormals()) EditorUtility.SetDirty(draft);
-                    for (int y = 0; y < 48; y++) Array.Copy(block.NormalPixels, y * 64, normals, (row * 48 + y) * width + column * 64, 64);
-                    for (int y = 0; y < 48; y++) Array.Copy(block.Pixels, y * 64, pixels, (row * 48 + y) * width + column * 64, 64);
+                    for (int y = 0; y < BlockAtlasLayout.Height; y++) Array.Copy(block.NormalPixels, y * BlockAtlasLayout.Width, normals, (row * BlockAtlasLayout.Height + y) * width + column * BlockAtlasLayout.Width, BlockAtlasLayout.Width);
+                    for (int y = 0; y < BlockAtlasLayout.Height; y++) Array.Copy(block.Pixels, y * BlockAtlasLayout.Width, pixels, (row * BlockAtlasLayout.Height + y) * width + column * BlockAtlasLayout.Width, BlockAtlasLayout.Width);
                     map.Blocks[i] = new ExportEntry { BlockId = (int)block.Id, MaxDurability = block.MaxDurability, Column = column, Row = row };
                 }
                 UpdateTexture(ref texture, pixels, width, height);

@@ -53,7 +53,7 @@ LightmapSettings:
     m_EnableBakedLightmaps: 0
     m_EnableRealtimeLightmaps: 0
   m_LightmapEditorSettings:
-    serializedVersion: 12
+    serializedVersion: 13
     m_Resolution: 2
     m_BakeResolution: 40
     m_AtlasSize: 1024
@@ -76,9 +76,9 @@ LightmapSettings:
     m_PVREnvironmentSampleCount: 256
     m_PVREnvironmentReferencePointCount: 2048
     m_PVRFilteringMode: 1
-    m_PVRDenoiserTypeDirect: 1
-    m_PVRDenoiserTypeIndirect: 1
-    m_PVRDenoiserTypeAO: 1
+    m_PVRDenoiserTypeDirect: 2
+    m_PVRDenoiserTypeIndirect: 2
+    m_PVRDenoiserTypeAO: 2
     m_PVRFilterTypeDirect: 0
     m_PVRFilterTypeIndirect: 0
     m_PVRFilterTypeAO: 0
@@ -379,7 +379,7 @@ MonoBehaviour:
   moveSpeed: 5
   jumpSpeed: 10
   collisionWidth: 0.7
-  collisionHeight: 1.9
+  collisionHeight: 1.75
   visualParts:
   - {fileID: 1953463375, guid: be4dc70f857c49a88c95d7f270d00000, type: 3}
   - {fileID: 2089946002, guid: be4dc70f857c49a88c95d7f270d00001, type: 3}
@@ -393,6 +393,9 @@ MonoBehaviour:
   - {fileID: 1789598980, guid: 2eaa3bb9477935041b183fa8cc103658, type: 3}
   - {fileID: 1789598980, guid: 1c978a520e0f4933a7442b3fb1f659da, type: 3}
   - {fileID: 1789598980, guid: 3cfe213d8ba04bd095442e73037aa755, type: 3}
+  - {fileID: 1789598980, guid: 98356b006c5f4e3395b24d0ef2fadd69, type: 3}
+  - {fileID: 1789598980, guid: 8db45bf0c0fb4cf58a71f6ceb7406c0e, type: 3}
+  - {fileID: 1789598980, guid: 1471d867643142ea83138883a4a0af1b, type: 3}
 --- !u!4 &1581430485
 Transform:
   m_ObjectHideFlags: 0
@@ -403,7 +406,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.1428572, y: 1.1428572, z: 1.1428572}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}

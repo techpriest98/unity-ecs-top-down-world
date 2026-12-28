@@ -2,7 +2,7 @@ param([string]$DraftPath,[switch]$SkipPreview)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
-if(!$DraftPath){$DraftPath=Join-Path $root 'Tools/BlockAtlasEditor/Editor/BlockAtlasDraft.asset'}
+if(!$DraftPath){$DraftPath=Join-Path $root 'Tools/BlockAtlasEditor/Editor/BlockAtlasDraft56.asset'}
 $draft=Get-Content -LiteralPath $DraftPath -Raw
 function ReadPixels([int]$id){
  $entry=[regex]::Match($draft,"(?ms)^  - Id: $id\r?\n.*?(?=^  - Id:|\z)").Value
@@ -58,19 +58,19 @@ public static class TurfAutotileChecks {
   }
   var e=Game.EditorTools.BlockAtlas.BlockAtlasLayout.Elements;
   int[] a={3,3,4,4,21,21,22,22},b={5,6,5,6,19,20,19,20},corners={7,8,9,10,15,16,17,18};
-  for(int i=0;i<corners.Length;i++)for(int y=0;y<4;y++)for(int x=0;x<4;x++){
+  for(int i=0;i<corners.Length;i++)for(int y=0;y<7;y++)for(int x=0;x<7;x++){
    var c=e[corners[i]];int dx=c.Destination.x+x,dy=c.Destination.y+y;uint expected=0;
    foreach(int edge in new[]{a[i],b[i]}){var s=e[edge];int sx=dx-s.Destination.x,sy=dy-s.Destination.y;
-    uint p=turf[(s.Source.y+sy)*64+s.Source.x+sx];if((p>>24)!=0){
+    uint p=turf[(s.Source.y+sy)*112+s.Source.x+sx];if((p>>24)!=0){
      // Bottom grass belongs to the foreground foot material, not to the
      // lateral dirt rim. Its corner must prefer the foot wherever it exists.
      if(expected!=0&&p!=expected&&i<6)throw new Exception("Edge colors disagree");
      if(expected==0||i<6)expected=p;}}
-   uint actual=turf[(c.Source.y+y)*64+c.Source.x+x];
-   if(actual!=expected)throw new Exception("Outer corner disagrees with exposed straight edges");
+   uint actual=turf[(c.Source.y+y)*112+c.Source.x+x];
+   if(actual!=expected)throw new Exception($"Corner {i} pixel {x},{y}: {actual:X8} vs {expected:X8}");
   }
-  foreach(int i in new[]{11,12,13,14}){var c=e[i];int opaque=0;for(int y=0;y<4;y++)for(int x=0;x<4;x++)if((turf[(c.Source.y+y)*64+c.Source.x+x]>>24)!=0)opaque++;
-   if(opaque==0||opaque==16)throw new Exception("Concave corner is empty or an opaque rectangle");}
+  foreach(int i in new[]{11,12,13,14}){var c=e[i];int opaque=0;for(int y=0;y<7;y++)for(int x=0;x<7;x++)if((turf[(c.Source.y+y)*112+c.Source.x+x]>>24)!=0)opaque++;
+   if(opaque==0||opaque==49)throw new Exception("Concave corner is empty or an opaque rectangle");}
   return $"Autotile PASS: actual production Compose, {count} neighbour/above/foot combinations, exact outer-corner/strip joins, concave transparency. Headless color adapters; GPU appearance not tested.";
  }
 }
@@ -92,10 +92,10 @@ try{
   $g.DrawString($item[0],$font,[Drawing.Brushes]::White,[single]$ox,[single]($oy-22))
   $main=if($item.Count-gt 4){$item[4]}else{$turf}
   $pixels=[TurfAutotileChecks]::Compose($main,$item[3],[int]$item[1],[bool]$item[2])
-  for($y=0;$y-lt 48;$y++){for($x=0;$x-lt 32;$x++){
-   $p=$pixels[$y*32+$x];if(($p-shr 24)-eq 0){continue}
+  for($y=0;$y-lt 84;$y++){for($x=0;$x-lt 56;$x++){
+   $p=$pixels[$y*56+$x];if(($p-shr 24)-eq 0){continue}
    $c=[Drawing.Color]::FromArgb([int]($p-shr 24),[int]($p-band 255),[int](($p-shr 8)-band 255),[int](($p-shr 16)-band 255))
-   for($dy=0;$dy-lt 6;$dy++){for($dx=0;$dx-lt 6;$dx++){$preview.SetPixel($ox+$x*6+$dx,$oy+$y*6+$dy,$c)}}
+   for($dy=0;$dy-lt 3;$dy++){for($dx=0;$dx-lt 3;$dx++){$preview.SetPixel($ox+$x*3+$dx,$oy+$y*3+$dy,$c)}}
   }}
  }}finally{$font.Dispose()}
  $preview.Save((Join-Path $root 'Docs/References/Turf-Autotile-Color-Preview.png'),[Drawing.Imaging.ImageFormat]::Png)

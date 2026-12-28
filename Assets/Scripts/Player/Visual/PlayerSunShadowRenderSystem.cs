@@ -121,12 +121,10 @@ namespace Game.Player
                     !EntityManager.HasComponent<PlayerBodyNormalUv>(entity) ||
                     !EntityManager.HasComponent<PlayerSpriteUv>(entity) ||
                     !EntityManager.HasComponent<PlayerSpriteIndex>(entity) ||
-                    !EntityManager.HasComponent<MaterialMeshInfo>(entity) ||
-                    !EntityManager.HasComponent<RenderMeshArray>(entity)) continue;
+                    !EntityManager.HasComponent<MaterialMeshInfo>(entity)) continue;
                 var geometry = EntityManager.GetComponentData<PlayerBodyNormalUv>(entity).Value;
                 if (geometry.x <= 0 || geometry.y <= 0) continue;
-                var meshArray = EntityManager.GetSharedComponent<RenderMeshArray>(entity);
-                var source = meshArray.GetMaterial(EntityManager.GetComponentData<MaterialMeshInfo>(entity));
+                var source = ResolvePartMaterial(entity);
                 if (source == null || !source.HasProperty("_SpriteArray")) continue;
                 var texture = source.GetTexture("_SpriteArray");
                 if (texture == null || (atlas != null && atlas != texture)) continue;
@@ -168,6 +166,33 @@ namespace Game.Player
                 Shader.SetGlobalFloat("_PlayerLocalShadowStrength",terrain.PlayerLocalShadowStrength);
                 PrepareLocalLights(light.Feet, view);
             }
+        }
+
+        private Material ResolvePartMaterial(Entity entity)
+        {
+            var info = EntityManager.GetComponentData<MaterialMeshInfo>(entity);
+            // IsRuntimeMaterial and MaterialArrayIndex are internal package APIs.
+            // Public encoding: nonnegative material values are runtime IDs;
+            // negative values encode static RenderMeshArray indices.
+            if (!info.HasMaterialMeshIndexRange && info.Material >= 0)
+            {
+                var graphics = World.GetExistingSystemManaged<EntitiesGraphicsSystem>();
+                return graphics != null ? graphics.GetMaterial(info.MaterialID) : null;
+            }
+            if (!EntityManager.HasComponent<RenderMeshArray>(entity)) return null;
+            var array = EntityManager.GetSharedComponent<RenderMeshArray>(entity);
+            var materials = array.MaterialReferences;
+            if (materials == null || materials.Length == 0) return null;
+            int index;
+            if (info.HasMaterialMeshIndexRange)
+            {
+                var range = info.MaterialMeshIndexRange;
+                var indices = array.MaterialMeshIndices;
+                if (range.length <= 0 || indices == null || range.start < 0 || range.start >= indices.Length) return null;
+                index = indices[range.start].MaterialIndex;
+            }
+            else index = MaterialMeshInfo.StaticIndexToArrayIndex(info.Material);
+            return index >= 0 && index < materials.Length ? materials[index].Value : null;
         }
     }
 }

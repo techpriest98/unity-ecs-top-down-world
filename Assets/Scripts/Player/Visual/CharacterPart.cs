@@ -13,6 +13,9 @@ namespace Game.Player
         RightHandWorldShaper = 8,
         LeftHandBranch = 9,
         RightHandBranch = 10,
-        LeftHandLargeBranch = 11
+        LeftHandLargeBranch = 11,
+        RightHandLargeBranch = 12,
+        LeftHandStick = 13,
+        RightHandStick = 14
     }
 }

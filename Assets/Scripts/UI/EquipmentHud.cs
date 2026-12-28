@@ -758,7 +758,7 @@ namespace Game.UI
 
         private Texture2D GetPinePreview()
         {
-            var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            var world = Game.Scenes.GameSessionWorld.ActiveWorld;
             var resources = world != null && world.IsCreated ? world.GetExistingSystemManaged<TreeResourcePreparationSystem>() : null;
             if (resources == null || !resources.Ready || resources.Diffuse == null) return null;
             if (pinePreview != null && pinePreviewSource == resources && pinePreviewRevision == resources.Revision) return pinePreview;

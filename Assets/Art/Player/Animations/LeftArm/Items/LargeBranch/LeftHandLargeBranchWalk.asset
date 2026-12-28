@@ -54,7 +54,7 @@ MonoBehaviour:
       width: 12
       height: 52
   Up:
-  - ZIndex: 1
+  - ZIndex: 0
     OverrideLightPosition: 0
     LightPosition: {x: 0, y: 0, z: 0}
     PackedRect:
@@ -62,7 +62,7 @@ MonoBehaviour:
       y: 50
       width: 12
       height: 52
-  - ZIndex: 0
+  - ZIndex: -1
     OverrideLightPosition: 0
     LightPosition: {x: 0, y: 0, z: 0}
     PackedRect:
@@ -70,7 +70,7 @@ MonoBehaviour:
       y: 50
       width: 12
       height: 52
-  - ZIndex: -1
+  - ZIndex: -2
     OverrideLightPosition: 0
     LightPosition: {x: 0, y: 0, z: 0}
     PackedRect:
@@ -78,7 +78,7 @@ MonoBehaviour:
       y: 50
       width: 12
       height: 52
-  - ZIndex: 0
+  - ZIndex: -1
     OverrideLightPosition: 0
     LightPosition: {x: 0, y: 0, z: 0}
     PackedRect:

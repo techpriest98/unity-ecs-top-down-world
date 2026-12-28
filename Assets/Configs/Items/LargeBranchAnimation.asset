@@ -20,9 +20,9 @@ MonoBehaviour:
     ItemIdle: 0
     ItemWalk: 1
   RightHand:
-    ArmIdle: 0
-    ArmWalk: 1
-    HasVisual: 0
-    VisualPart: 0
+    ArmIdle: 2
+    ArmWalk: 3
+    HasVisual: 1
+    VisualPart: 12
     ItemIdle: 0
     ItemWalk: 1

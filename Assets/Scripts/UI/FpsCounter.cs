@@ -66,7 +66,7 @@ namespace Game.UI
 
         private bool BindWorld()
         {
-            var world = EcsWorld.DefaultGameObjectInjectionWorld;
+            var world = Game.Scenes.GameSessionWorld.ActiveWorld;
             if (world == null || !world.IsCreated) return false;
             if (world != ecsWorld)
             {

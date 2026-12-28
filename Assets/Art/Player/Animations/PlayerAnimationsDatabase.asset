@@ -41,4 +41,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d9ee68b9ffba443ea08f357d3c8d0c10, type: 2}
   - {fileID: 11400000, guid: e26c3e6683354d3dab412099e78e039a, type: 2}
   - {fileID: 11400000, guid: f59018c2cbaa4fab94b3a7e54c986569, type: 2}
+  - {fileID: 11400000, guid: 605e269b8e164e809219cfaa37b85d7d, type: 2}
+  - {fileID: 11400000, guid: 95dc27b7fb214ffeabf7f0ee6956a0fa, type: 2}
+  - {fileID: 11400000, guid: 2176269782bd4a64b1fe029c86633f57, type: 2}
+  - {fileID: 11400000, guid: 5211d49d1ee44701935dac18f7adad7d, type: 2}
+  - {fileID: 11400000, guid: 4e7e610753484262a28eb4b08a6d1ecc, type: 2}
+  - {fileID: 11400000, guid: da232838933748c9a0684556b5f7f603, type: 2}
   TargetMaterial: {fileID: 2100000, guid: 9f123a8ce88b74caa8bdbe5519935cc7, type: 2}

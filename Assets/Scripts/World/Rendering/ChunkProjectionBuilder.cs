@@ -525,6 +525,9 @@ namespace Game.World.Rendering
                 footBlockId = blockAccessor.GetBlockOrAir(chunkCoordinate,
                     transparentWorld.x, transparentWorld.y, transparentWorld.z).BlockId;
 
+            if (upperOnly && aboveBlock.BlockId == block.BlockId && aboveBlock.Shape == BlockShape.LowerHalf)
+                neighborMask |= 16;
+
             writer.TryAddSideUpper(
                 block,
                 neighborMask,

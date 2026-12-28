@@ -25,7 +25,7 @@ namespace Game.World.Rendering
         {
             gate.Data = Enabled ? 1 : 0;
             if (!Enabled) return;
-            var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            var world = Game.Scenes.GameSessionWorld.ActiveWorld;
             if (world == null || !world.IsCreated) return;
             var manager = world.EntityManager;
             using var chunks = manager.CreateEntityQuery(new EntityQueryDesc

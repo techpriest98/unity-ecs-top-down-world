@@ -26,7 +26,7 @@ MonoBehaviour:
   AllowedSlots: 3
   Light: {fileID: 11400000, guid: 77adb5827fab8460a86489397cb98f59, type: 2}
   IgnitionSource: 1
-  WorldLightHeight: 1.6
+  WorldLightHeight: 0.9142857
   Animation: {fileID: 0}
   OnCollision: {fileID: 0}
   Skills:

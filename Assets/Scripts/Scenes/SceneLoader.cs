@@ -13,8 +13,7 @@ namespace Game.Scenes
                 throw new InvalidOperationException(
                     $"Scene '{sceneName}' is missing from the build scene list.");
 
-            return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single)
-                ?? throw new InvalidOperationException("Scene loading did not start.");
+            return GameSessionWorld.LoadGameScene(sceneName);
         }
     }
 }

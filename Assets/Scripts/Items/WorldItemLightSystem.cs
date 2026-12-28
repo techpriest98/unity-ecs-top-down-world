@@ -31,7 +31,7 @@ namespace Game.Items
                 if (index >= 0)
                 {
                     ref var data = ref library.Value.Value.Items[index];
-                    position.ValueRW.Value += new float3(0, data.WorldLightHeight, 0);
+                    position.ValueRW.Value += new float3(0, data.WorldLightHeight * Game.World.Rendering.BlockAtlasSettings.WorldItemScale, 0);
                     var source = data.Light;
                     if (data.LightRadiusFromDurability)
                         source.Radius = math.lerp(data.LightRadiusAtZeroDurability, data.Light.Radius,
