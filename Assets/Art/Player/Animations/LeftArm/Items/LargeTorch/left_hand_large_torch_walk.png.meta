@@ -1,37 +1,46 @@
 fileFormatVersion: 2
-guid: 1b8f71302bb7b45b2ae0749cecb9d413
+guid: 7d179e5baa1343e3b02f06eff0934af3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1829993530546773002
-    second: left_arm_torch_idle_0
+      213: -4281522111245339663
+    second: left_hand_large_branch_walk_0
   - first:
-      213: 1514082226960565729
-    second: left_arm_torch_idle_1
+      213: -2026495406299219492
+    second: left_hand_large_branch_walk_1
   - first:
-      213: -8863229748173494360
-    second: left_arm_torch_idle_2
+      213: 5946963123436062581
+    second: left_hand_large_branch_walk_2
   - first:
-      213: -869455425497538421
-    second: left_arm_torch_idle_3
+      213: 2144039359962282368
+    second: left_hand_large_branch_walk_3
   - first:
-      213: -3366888950895531323
-    second: left_arm_torch_idle_4
+      213: 7232803195514959119
+    second: left_hand_large_branch_walk_4
   - first:
-      213: 787096802291098148
-    second: left_arm_torch_idle_5
+      213: 5244526537877989185
+    second: left_hand_large_branch_walk_5
   - first:
-      213: 4540199755838471872
-    second: left_arm_torch_idle_6
+      213: -7291846752611550602
+    second: left_hand_large_branch_walk_6
   - first:
-      213: -6464882861527512559
-    second: left_arm_torch_idle_7
+      213: -2994501414414216232
+    second: left_hand_large_branch_walk_7
   - first:
-      213: 7607624567626917802
-    second: left_arm_torch_idle_8
+      213: -7330787070208625140
+    second: left_hand_large_branch_walk_8
   - first:
-      213: -1053598333669715099
-    second: left_arm_torch_idle_9
+      213: 837961357617462361
+    second: left_hand_large_branch_walk_9
+  - first:
+      213: 2958245536326432757
+    second: left_hand_large_branch_walk_10
+  - first:
+      213: 79255135791714857
+    second: left_hand_large_branch_walk_11
+  - first:
+      213: 807974578418768109
+    second: left_hand_large_branch_walk_12
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -73,7 +82,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -125,30 +134,105 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: WebGL
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: left_arm_torch_idle_0
+      name: left_hand_large_branch_walk_0
       rect:
         serializedVersion: 2
-        x: 49
-        y: 443
+        x: 15
+        y: 435
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f3bd35035af494c0800000000000000
+      internalID: -4281522111245339663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: left_hand_large_branch_walk_1
+      rect:
+        serializedVersion: 2
+        x: 76
+        y: 433
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd9f2903a2170e3e0800000000000000
+      internalID: -2026495406299219492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: left_hand_large_branch_walk_2
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 432
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57701c0d37bd78250800000000000000
+      internalID: 5946963123436062581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: left_hand_large_branch_walk_3
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 433
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 089f103307821cd10800000000000000
+      internalID: 2144039359962282368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: left_hand_large_branch_walk_4
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 308
         width: 8
-        height: 36
+        height: 8
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -157,20 +241,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6f32f76649e8a96e0800000000000000
-      internalID: -1829993530546773002
+      spriteID: f05bafe6f24106460800000000000000
+      internalID: 7232803195514959119
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: left_arm_torch_idle_1
+      name: left_hand_large_branch_walk_5
       rect:
         serializedVersion: 2
-        x: 113
-        y: 442
+        x: 109
+        y: 306
         width: 8
-        height: 36
+        height: 8
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -179,20 +263,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1e587b273c9130510800000000000000
-      internalID: 1514082226960565729
+      spriteID: 147a359791d48c840800000000000000
+      internalID: 5244526537877989185
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: left_arm_torch_idle_2
+      name: left_hand_large_branch_walk_6
       rect:
         serializedVersion: 2
-        x: 6
-        y: 334
+        x: 168
+        y: 304
         width: 8
-        height: 24
+        height: 8
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -201,20 +285,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8a7a171e08b7ff480800000000000000
-      internalID: -8863229748173494360
+      spriteID: 67ab00a23082eca90800000000000000
+      internalID: -7291846752611550602
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: left_arm_torch_idle_3
+      name: left_hand_large_branch_walk_7
       rect:
         serializedVersion: 2
-        x: 70
-        y: 333
+        x: 237
+        y: 306
         width: 8
-        height: 24
+        height: 8
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -223,20 +307,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b80ee27a5e21fe3f0800000000000000
-      internalID: -869455425497538421
+      spriteID: 8d39f6244d46176d0800000000000000
+      internalID: -2994501414414216232
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: left_arm_torch_idle_4
+      name: left_hand_large_branch_walk_8
       rect:
         serializedVersion: 2
-        x: 7
-        y: 322
-        width: 6
-        height: 7
+        x: 2
+        y: 184
+        width: 25
+        height: 9
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -245,20 +329,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5ca2fa376586641d0800000000000000
-      internalID: -3366888950895531323
+      spriteID: c063034ffffc34a90800000000000000
+      internalID: -7330787070208625140
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: left_arm_torch_idle_5
+      name: left_hand_large_branch_walk_9
       rect:
         serializedVersion: 2
-        x: 71
-        y: 321
-        width: 6
-        height: 7
+        x: 12
+        y: 52
+        width: 26
+        height: 10
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -267,42 +351,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 42228681f545cea00800000000000000
-      internalID: 787096802291098148
+      spriteID: 95cfa404a6901ab00800000000000000
+      internalID: 837961357617462361
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: left_arm_torch_idle_6
-      rect:
-        serializedVersion: 2
-        x: 18
-        y: 188
-        width: 8
-        height: 36
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0ce31187f97020f30800000000000000
-      internalID: 4540199755838471872
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: left_arm_torch_idle_7
+      name: left_hand_large_branch_walk_10
       rect:
         serializedVersion: 2
         x: 82
-        y: 187
-        width: 8
-        height: 36
+        y: 53
+        width: 26
+        height: 10
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -311,20 +373,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 11a44243a4f1846a0800000000000000
-      internalID: -6464882861527512559
+      spriteID: 5f73f1f44accd0920800000000000000
+      internalID: 2958245536326432757
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: left_arm_torch_idle_8
+      name: left_hand_large_branch_walk_11
       rect:
         serializedVersion: 2
-        x: 43
-        y: 63
-        width: 8
-        height: 35
+        x: 151
+        y: 54
+        width: 26
+        height: 10
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -333,20 +395,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: aa7efe1cc36b39960800000000000000
-      internalID: 7607624567626917802
+      spriteID: 9229d774022991100800000000000000
+      internalID: 79255135791714857
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: left_arm_torch_idle_9
+      name: left_hand_large_branch_walk_12
       rect:
         serializedVersion: 2
-        x: 107
-        y: 62
-        width: 8
-        height: 35
+        x: 210
+        y: 53
+        width: 26
+        height: 10
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -355,8 +417,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5635ca1d5edd061f0800000000000000
-      internalID: -1053598333669715099
+      spriteID: de852362990863b00800000000000000
+      internalID: 807974578418768109
       vertices: []
       indices: 
       edges: []
@@ -365,7 +427,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -375,18 +437,22 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      left_arm_torch_idle_0: -1829993530546773002
-      left_arm_torch_idle_1: 1514082226960565729
-      left_arm_torch_idle_2: -8863229748173494360
-      left_arm_torch_idle_3: -869455425497538421
-      left_arm_torch_idle_4: -3366888950895531323
-      left_arm_torch_idle_5: 787096802291098148
-      left_arm_torch_idle_6: 4540199755838471872
-      left_arm_torch_idle_7: -6464882861527512559
-      left_arm_torch_idle_8: 7607624567626917802
-      left_arm_torch_idle_9: -1053598333669715099
+      left_hand_large_branch_walk_0: -4281522111245339663
+      left_hand_large_branch_walk_1: -2026495406299219492
+      left_hand_large_branch_walk_10: 2958245536326432757
+      left_hand_large_branch_walk_11: 79255135791714857
+      left_hand_large_branch_walk_12: 807974578418768109
+      left_hand_large_branch_walk_2: 5946963123436062581
+      left_hand_large_branch_walk_3: 2144039359962282368
+      left_hand_large_branch_walk_4: 7232803195514959119
+      left_hand_large_branch_walk_5: 5244526537877989185
+      left_hand_large_branch_walk_6: -7291846752611550602
+      left_hand_large_branch_walk_7: -2994501414414216232
+      left_hand_large_branch_walk_8: -7330787070208625140
+      left_hand_large_branch_walk_9: 837961357617462361
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
   assetBundleName: 
-  assetBundleVariant: 
+  assetBundleVariant:
+

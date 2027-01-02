@@ -1,5 +1,6 @@
 using Game.World.Rendering;
 using Game.World.Chunks;
+using Game.World.Blocks;
 using Game.World.Lighting;
 using System.Collections.Generic;
 using Unity.Collections;
@@ -154,6 +155,7 @@ namespace Game.Items
             foreach (var entry in lightingChunks)
                 if (!seenChunks.Contains(entry.Key)) removedChunks.Add(entry.Key);
             foreach (var coordinate in removedChunks) lightingChunks.Remove(coordinate);
+            var surfaceLookup = SystemAPI.GetBufferLookup<ChunkSurfaceSample>(true);
             int usedBatches = 0;
             var fogRenderer = ChunkProceduralRenderer.Instance;
             WorldItemDrawBatch currentBatch = null;
@@ -179,6 +181,7 @@ namespace Game.Items
                 float left = rect.x, bottom = rect.y, width = rect.z, height = rect.w;
                 bool grass = item.ValueRO.Grounded && item.ValueRO.Instance.DefinitionId == TreeItemPlacement.TallGrassId;
                 bool willow = item.ValueRO.Grounded && item.ValueRO.Instance.DefinitionId == TreeItemPlacement.WillowBushId;
+                bool windExposed = (grass || willow) && HasOpenSky(surfacePosition, surfaceLookup);
                 bool useVariants = (grass && variants) || (willow && willowVariants);
                 int plantWidth = willow ? 40 : 32, plantHeight = willow ? 64 : 40;
                 if (useVariants)
@@ -190,14 +193,17 @@ namespace Game.Items
                     rect = new Vector4(left, bottom, width, height);
                 }
                 const int ignitedTorchId = 2;
-                bool flame = item.ValueRO.Instance.DefinitionId == ignitedTorchId;
+                const int ignitedLargeTorchId = 14;
+                bool largeFlame = item.ValueRO.Instance.DefinitionId == ignitedLargeTorchId;
+                bool flame = largeFlame || item.ValueRO.Instance.DefinitionId == ignitedTorchId;
                 const float pixel = 1f / BlockAtlasSettings.WorldItemPixelsPerUnit;
                 // Center of the wrapped head at (25, 9), measured from bottom left.
-                float wickX = projected.x + 9 * pixel, wickY = projected.y + pixel;
+                float wickX = projected.x + (largeFlame ? -.5f : 9f) * pixel;
+                float wickY = projected.y + (largeFlame ? 46.5f : 1f) * pixel;
                 const float swayMargin = 3f / BlockAtlasSettings.WorldItemPixelsPerUnit;
                 const float depth = -0.9f;
                 var bounds = new Bounds(new Vector3(left + width * .5f, bottom + height * .5f, depth),
-                    new Vector3(width + (grass || willow ? 2f * swayMargin : 0f), height, .1f));
+                    new Vector3(width + (windExposed ? 2f * swayMargin : 0f), height, .1f));
                 if (flame) bounds.Encapsulate(new Bounds(new Vector3(wickX, wickY + 7 * pixel, depth),
                     new Vector3(18 * pixel, 18 * pixel, .1f)));
                 if (fogRenderer != null) bounds = fogRenderer.SurfaceDepthBounds(bounds);
@@ -229,7 +235,7 @@ namespace Game.Items
                         visibleRect.width, visibleRect.height) : default,
                     // W is physical render depth at the sprite centre. Grounded
                     // sprites slope with Top; airborne sprites stay upright.
-                    Flags = new Vector4(depth, 0, item.ValueRO.Grounded && !upright ? 1 : 0,
+                    Flags = new Vector4(windExposed ? 1f : 0f, 0, item.ValueRO.Grounded && !upright ? 1 : 0,
                         2f * (projected.y - surfacePosition.y - 9f) +
                         TrimDepthOffset(rect, projected.y, item.ValueRO.Grounded && !upright))
                 };
@@ -265,7 +271,7 @@ namespace Game.Items
                     currentBatch.Add(new WorldItemDrawData
                     {
                         Rect = new Vector4(wickX - 9 * pixel, wickY - 2 * pixel, 18 * pixel, 18 * pixel),
-                        Reserved = new Vector4(UnityEngine.Time.time, (entity.Index & 1023) * .618034f, -1,
+                        Reserved = new Vector4(UnityEngine.Time.time, (entity.Index & 1023) * .618034f, largeFlame ? -2f : -1f,
                             item.ValueRO.Instance.DurabilityFraction),
                         Flags = new Vector4(depth, 0, 0, wickDepth - 6 * pixel - .001f)
                     }, bounds);
@@ -292,6 +298,20 @@ namespace Game.Items
 
         // Atlas UVs contain textureRect, which may be smaller than sprite.rect.
         // Draw that crop at its original offset, not stretched across the canvas.
+        private bool HasOpenSky(float3 surface, BufferLookup<ChunkSurfaceSample> lookup)
+        {
+            int2 cell = (int2)math.floor(surface.xz);
+            var chunkSize = new int2(ChunkSettings.SizeX, ChunkSettings.SizeZ);
+            int2 coordinate = (int2)math.floor((float2)cell / (float2)chunkSize);
+            if (!lightingChunks.TryGetValue(coordinate, out var chunk) || !lookup.HasBuffer(chunk.Entity))
+                return false;
+            int2 local = cell - coordinate * chunkSize;
+            var samples = lookup[chunk.Entity];
+            int index = local.y * chunkSize.x + local.x;
+            // Water uses the same topmost half-cell height to detect shelter.
+            return index < samples.Length && samples[index].HeightHalf == (int)math.round(surface.y * 2f);
+        }
+
         internal static Vector4 GetSpriteRect(float2 anchor, float2 canvasPixels, float2 visiblePixels, float2 offsetPixels, bool upright, float scale = 1f)
         {
             float ppu = BlockAtlasSettings.WorldItemPixelsPerUnit / (scale > 0f ? scale : 1f);

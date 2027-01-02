@@ -55,7 +55,7 @@ Shader "Game/World/ItemSprite"
                 float2 corner = corners[id];
                 float2 projected = data.Rect.xy + corner * data.Rect.zw;
                 float sway = 0;
-                if (data.Reserved.z > 0 && _GrassWind.w > 0)
+                if (data.Reserved.z > 0 && data.Flags.x > 0.5 && _GrassWind.w > 0)
                 {
                     float2 root = data.Reserved.xy;
                     float2 field = root - _GrassWind.xy * 24;
@@ -96,7 +96,7 @@ Shader "Game/World/ItemSprite"
                 float4 color;
                 float bladeLight = 1;
                 if (data.Reserved.z < 0)
-                    color = TorchFlame(localUv, data.Reserved.xy, false, data.Reserved.w);
+                    color = TorchFlame(localUv, data.Reserved.xy, data.Reserved.z < -1.5, data.Reserved.w);
                 else if (data.Ambient.w > 0)
                 {
                     uint variant = (uint)data.Ambient.w - 1;

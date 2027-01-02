@@ -37,7 +37,7 @@ namespace Game.UI
     }
 
     [ExecuteAlways]
-    public sealed class EquipmentHud : MonoBehaviour
+    public sealed partial class EquipmentHud : MonoBehaviour
     {
         [Header("Panel frame")]
         [SerializeField] private RectTransform panelBorder;
@@ -348,12 +348,19 @@ namespace Game.UI
 
         private void LateUpdate()
         {
+            UpdateProgressionDrag();
+            if (Application.isPlaying) UpdateDiscoveryNotice();
             if (!Application.isPlaying)
                 return;
             if (blockPicker != null)
             {
                 UpdateBlockPicker();
                 if (tooltip != null) tooltip.gameObject.SetActive(false);
+                return;
+            }
+            if (progressionOverlay != null)
+            {
+                UpdateDiscoveryTooltip();
                 return;
             }
             int hovered = -1;
@@ -374,9 +381,6 @@ namespace Game.UI
                     tooltip.gameObject.SetActive(false);
                 return;
             }
-            if (tooltip == null)
-                CreateTooltip();
-            tooltip.gameObject.SetActive(true);
             bool isSkill = hovered >= 2;
             string title;
             string description;
@@ -392,12 +396,21 @@ namespace Game.UI
                 title = string.IsNullOrEmpty(item.DisplayName) ? item.name : item.DisplayName;
                 description = item.Description;
             }
+            string source = isSkill
+                ? (skillSources[hovered - 2] == EquipmentSlot.LeftHand ? "Left hand" : "Right hand")
+                : null;
+            ShowHudTooltip(title, description, source, (RectTransform)icons[hovered].transform.parent, panelBorder);
+        }
+
+        private void ShowHudTooltip(string title, string description, string source, RectTransform slot, RectTransform anchor)
+        {
+            if (tooltip == null) CreateTooltip();
+            tooltip.gameObject.SetActive(true);
+            bool isSkill = source != null;
             tooltipTitle.text = title;
             tooltipDescription.text = description ?? "";
             tooltipSource.gameObject.SetActive(isSkill);
-            tooltipSource.text = isSkill
-                ? (skillSources[hovered - 2] == EquipmentSlot.LeftHand ? "Left hand" : "Right hand")
-                : "";
+            tooltipSource.text = source ?? "";
             var root = (RectTransform)transform;
             float width = Mathf.Min(tooltipWidth, root.rect.width - 24f);
             float titleHeight = Mathf.Max(26, tooltipTitle.GetPreferredValues(tooltipTitle.text, width - 32, 0).y);
@@ -416,11 +429,13 @@ namespace Game.UI
             tooltip.sizeDelta = new Vector2(width, height);
             SetTextRect(tooltipTitle, width - 32, titleHeight, 16);
             SetTextRect(tooltipDescription, width - 32, descriptionHeight, descriptionTop);
-            var slot = (RectTransform)icons[hovered].transform.parent;
+
             slot.GetWorldCorners(corners);
             float x = root.InverseTransformPoint((corners[1] + corners[2]) * 0.5f).x;
-            panelBorder.GetWorldCorners(corners);
+            anchor.GetWorldCorners(corners);
             float y = root.InverseTransformPoint(corners[1]).y + tooltipGap + panelBorderPadding.y;
+            if (anchor == slot && y + height > root.rect.yMax - panelBorderPadding.y)
+                y = root.InverseTransformPoint(corners[0]).y - tooltipGap - panelBorderPadding.y - height;
             x = Mathf.Clamp(x, root.rect.xMin + width * 0.5f + 8,
                 root.rect.xMax - width * 0.5f - 8);
             tooltip.anchoredPosition = new Vector2(x, y);
@@ -620,18 +635,8 @@ namespace Game.UI
             return text;
         }
 
-        private void CreateBlockPicker()
+        private Image ApplyPickerFrame(RectTransform panel)
         {
-            if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
-            blockPicker = PickerRect("Rubedo picker", transform);
-            blockPicker.anchorMin = Vector2.zero;
-            blockPicker.anchorMax = Vector2.one;
-            blockPicker.offsetMin = blockPicker.offsetMax = Vector2.zero;
-            var shade = blockPicker.gameObject.AddComponent<Image>();
-            shade.color = new Color(0f, 0f, 0f, .65f);
-            var panel = PickerRect("Window", blockPicker);
-            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, .5f);
-            panel.sizeDelta = new Vector2(700f, 600f);
             var background = panel.gameObject.AddComponent<Image>();
             var originalBackground = panelBorder.parent.GetComponent<Image>();
             background.sprite = originalBackground.sprite;
@@ -645,6 +650,22 @@ namespace Game.UI
             border.sprite = originalBorder.sprite; border.type = originalBorder.type;
             border.color = originalBorder.color; border.pixelsPerUnitMultiplier = originalBorder.pixelsPerUnitMultiplier;
             border.raycastTarget = false;
+            return background;
+        }
+
+        private void CreateBlockPicker()
+        {
+            if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
+            blockPicker = PickerRect("Rubedo picker", transform);
+            blockPicker.anchorMin = Vector2.zero;
+            blockPicker.anchorMax = Vector2.one;
+            blockPicker.offsetMin = blockPicker.offsetMax = Vector2.zero;
+            var shade = blockPicker.gameObject.AddComponent<Image>();
+            shade.color = new Color(0f, 0f, 0f, .65f);
+            var panel = PickerRect("Window", blockPicker);
+            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, .5f);
+            panel.sizeDelta = new Vector2(700f, 600f);
+            ApplyPickerFrame(panel);
             var title = PickerText(pickerBlueprints == null ? "Rubedo" : "Choose Blueprint", panel, 30f);
             title.rectTransform.anchorMin = title.rectTransform.anchorMax = new Vector2(.5f, 1f);
             title.rectTransform.sizeDelta = new Vector2(600f, 42f);
@@ -1133,6 +1154,7 @@ namespace Game.UI
                 icon = emptyLeftHandIcon;
             if (icons[index].sprite != icon)
                 icons[index].sprite = icon;
+            icons[index].preserveAspect = true;
             icons[index].enabled = icon != null;
             string fallback = icon != null ? "" : title;
             if (names[index].text != fallback)

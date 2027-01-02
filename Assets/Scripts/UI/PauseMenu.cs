@@ -23,6 +23,7 @@ namespace Game.UI
         private string mainMenuSceneName = "MainMenu";
 
         private bool isLeaving;
+        private EquipmentHud progressionHud;
         private SettingsMenu settingsMenu;
 
         private SimulationSystemGroup simulationGroup;
@@ -43,8 +44,28 @@ namespace Game.UI
                 return;
 
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
+            if (keyboard == null) return;
+            if (progressionHud != null)
+            {
+                if (keyboard.oKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame) Resume();
                 return;
+            }
+            if (keyboard.oKey.wasPressedThisFrame && !IsPaused && !EquipmentHud.IsBlockPickerOpen)
+            {
+                var hud = FindFirstObjectByType<EquipmentHud>();
+                if (hud != null)
+                {
+                    Pause();
+                    if (IsPaused)
+                    {
+                        progressionHud = hud;
+                        pausePanel.SetActive(false);
+                        hud.ShowProgression(true);
+                    }
+                }
+                return;
+            }
+            if (!keyboard.escapeKey.wasPressedThisFrame) return;
             if (EquipmentHud.IsBlockPickerOpen)
             {
                 EquipmentHud.CancelBlockPicker();
@@ -86,6 +107,8 @@ namespace Game.UI
             if (pausedWorld != null && pausedWorld.IsCreated && simulationGroup != null)
                 simulationGroup.Enabled = simulationWasEnabled;
 
+            if (progressionHud != null) progressionHud.ShowProgression(false);
+            progressionHud = null;
             IsPaused = false;
             simulationGroup = null;
             pausedWorld = null;

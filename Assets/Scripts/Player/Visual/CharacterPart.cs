@@ -20,6 +20,10 @@ namespace Game.Player
         LeftHandLargeStick = 15,
         RightHandLargeStick = 16,
         LeftHandGrassBundle = 17,
-        RightHandGrassBundle = 18
+        RightHandGrassBundle = 18,
+        LeftHandLargeTorch = 19,
+        RightHandLargeTorch = 20,
+        LeftHandIgnitedLargeTorch = 21,
+        RightHandIgnitedLargeTorch = 22
     }
 }

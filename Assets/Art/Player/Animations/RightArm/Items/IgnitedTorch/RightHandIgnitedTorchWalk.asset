@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Player.AnimationDefinition
   Part: 6
   Id: 1
-  SpriteSheet: {fileID: 2800000, guid: 9258340ab51534e90a37c3acd352c368, type: 3}
+  SpriteSheet: {fileID: 2800000, guid: eec79f892ae254ac4a73d7b1d642395f, type: 3}
   NormalMap: {fileID: 0}
   PaintedMap: {fileID: 0}
   FrameCount: 4
@@ -24,131 +24,147 @@ MonoBehaviour:
   - ZIndex: -1
     OverrideLightPosition: 1
     LightPosition: {x: 16, y: 88, z: 0.35}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 13
       y: 59
       width: 6
-      height: 34
+      height: 32
   - ZIndex: 0
     OverrideLightPosition: 1
     LightPosition: {x: 14, y: 89, z: 0.35}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 11
       y: 60
       width: 6
-      height: 34
+      height: 32
   - ZIndex: 1
     OverrideLightPosition: 1
     LightPosition: {x: 17, y: 88, z: 0.35}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 14
       y: 59
       width: 6
-      height: 34
+      height: 32
   - ZIndex: 0
     OverrideLightPosition: 1
     LightPosition: {x: 14, y: 89, z: 0.35}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 11
       y: 60
       width: 6
-      height: 34
+      height: 32
   Up:
   - ZIndex: -1
     OverrideLightPosition: 1
     LightPosition: {x: 53, y: 97, z: -0.35}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 50
       y: 67
       width: 6
-      height: 34
+      height: 32
   - ZIndex: 0
     OverrideLightPosition: 1
     LightPosition: {x: 54, y: 96, z: -0.35}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 51
       y: 67
       width: 6
-      height: 34
+      height: 32
   - ZIndex: 1
     OverrideLightPosition: 1
     LightPosition: {x: 52, y: 96, z: -0.35}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 49
       y: 67
       width: 6
-      height: 34
+      height: 32
   - ZIndex: 0
     OverrideLightPosition: 1
     LightPosition: {x: 54, y: 96, z: -0.35}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 51
       y: 67
       width: 6
-      height: 34
+      height: 32
   Left:
   - ZIndex: -1
     OverrideLightPosition: 1
     LightPosition: {x: 17, y: 88, z: -0.65}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 14
       y: 60
       width: 6
-      height: 33
+      height: 31
   - ZIndex: -1
     OverrideLightPosition: 1
     LightPosition: {x: 17, y: 92, z: -0.65}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 14
       y: 64
       width: 6
-      height: 33
+      height: 31
   - ZIndex: -1
     OverrideLightPosition: 1
     LightPosition: {x: 18, y: 89, z: -0.65}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 15
       y: 61
       width: 6
-      height: 33
+      height: 31
   - ZIndex: -1
     OverrideLightPosition: 1
     LightPosition: {x: 17, y: 91, z: -0.65}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 14
       y: 63
       width: 6
-      height: 33
+      height: 31
   Right:
   - ZIndex: 1
     OverrideLightPosition: 1
     LightPosition: {x: 41, y: 87, z: 0.65}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 38
       y: 58
       width: 6
-      height: 34
+      height: 32
   - ZIndex: 1
     OverrideLightPosition: 1
     LightPosition: {x: 42, y: 90, z: 0.65}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 39
       y: 61
       width: 6
-      height: 34
+      height: 32
   - ZIndex: 1
     OverrideLightPosition: 1
     LightPosition: {x: 42, y: 88, z: 0.65}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 39
       y: 59
       width: 6
-      height: 34
+      height: 32
   - ZIndex: 1
     OverrideLightPosition: 1
     LightPosition: {x: 42, y: 90, z: 0.65}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 39
       y: 61
       width: 6
-      height: 34
+      height: 32

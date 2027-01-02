@@ -1,67 +1,55 @@
 fileFormatVersion: 2
-guid: 9258340ab51534e90a37c3acd352c368
+guid: dccda4ed463ac93408e1aeadaf559d5e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7812510923380136138
-    second: right_hand_torch_walk_0
+      213: 4527137093901879195
+    second: left_hand_large_torch_idle_0
   - first:
-      213: -6723649719361563315
-    second: right_hand_torch_walk_1
+      213: -8454559618247855792
+    second: left_hand_large_torch_idle_1
   - first:
-      213: 3211000062450242464
-    second: right_hand_torch_walk_2
+      213: 3006732916822269930
+    second: left_hand_large_torch_idle_2
   - first:
-      213: 7880015023147661500
-    second: right_hand_torch_walk_3
+      213: -4054030005086359896
+    second: left_hand_large_torch_idle_3
   - first:
-      213: 231632832646090339
-    second: right_hand_torch_walk_4
+      213: -8671988151104854693
+    second: left_hand_large_torch_idle_4
   - first:
-      213: -8906752069189656587
-    second: right_hand_torch_walk_5
+      213: 8398651863303016634
+    second: left_hand_large_torch_idle_5
   - first:
-      213: -3220550887172062669
-    second: right_hand_torch_walk_6
+      213: 346721499279660591
+    second: left_hand_large_torch_idle_6
   - first:
-      213: -8482067646680688727
-    second: right_hand_torch_walk_7
+      213: -8686145312290130268
+    second: left_hand_large_torch_idle_7
   - first:
-      213: 7988609577117679301
-    second: right_hand_torch_walk_8
+      213: -3297248108178910660
+    second: left_hand_large_torch_idle_8
   - first:
-      213: 285249770179393259
-    second: right_hand_torch_walk_9
+      213: -7662750374385269752
+    second: left_hand_large_torch_idle_9
   - first:
-      213: -440147124441999739
-    second: right_hand_torch_walk_10
+      213: -1658514799937356126
+    second: left_hand_large_torch_idle_10
   - first:
-      213: -8789209862150748183
-    second: right_hand_torch_walk_11
+      213: 1144190284941005730
+    second: left_hand_large_torch_idle_11
   - first:
-      213: 2560014032382070987
-    second: right_hand_torch_walk_12
+      213: 3524537038931430715
+    second: left_hand_large_torch_idle_12
   - first:
-      213: 2332731620910826012
-    second: right_hand_torch_walk_13
+      213: 2866647907732348764
+    second: left_hand_large_torch_idle_13
   - first:
-      213: 856673693542338692
-    second: right_hand_torch_walk_14
+      213: 2124970057039661274
+    second: left_hand_large_torch_idle_14
   - first:
-      213: -5525278909922476037
-    second: right_hand_torch_walk_15
-  - first:
-      213: 5836265911083766027
-    second: right_hand_torch_walk_16
-  - first:
-      213: 284774497501060032
-    second: right_hand_torch_walk_17
-  - first:
-      213: -3783999555281342133
-    second: right_hand_torch_walk_18
-  - first:
-      213: -4419060340632389467
-    second: right_hand_torch_walk_19
+      213: 1760368476902515198
+    second: left_hand_large_torch_idle_15
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -155,30 +143,17 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: WebGL
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: right_hand_torch_walk_0
+      name: left_hand_large_torch_idle_0
       rect:
         serializedVersion: 2
-        x: 12
-        y: 442
-        width: 8
-        height: 36
+        x: 46
+        y: 455
+        width: 12
+        height: 27
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -187,20 +162,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 637611825b2649390800000000000000
-      internalID: -7812510923380136138
+      spriteID: b97048b733f93de30800000000000000
+      internalID: 4527137093901879195
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_1
+      name: left_hand_large_torch_idle_1
       rect:
         serializedVersion: 2
-        x: 74
-        y: 443
-        width: 8
-        height: 36
+        x: 108
+        y: 454
+        width: 12
+        height: 25
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -209,64 +184,64 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d459c43243cc0b2a0800000000000000
-      internalID: -6723649719361563315
+      spriteID: 05179f542de5baa80800000000000000
+      internalID: -8454559618247855792
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_2
-      rect:
-        serializedVersion: 2
-        x: 141
-        y: 442
-        width: 8
-        height: 36
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0a39a105b83cf8c20800000000000000
-      internalID: 3211000062450242464
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: right_hand_torch_walk_3
-      rect:
-        serializedVersion: 2
-        x: 202
-        y: 443
-        width: 8
-        height: 36
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: cb83577d9ef6b5d60800000000000000
-      internalID: 7880015023147661500
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: right_hand_torch_walk_4
+      name: left_hand_large_torch_idle_2
       rect:
         serializedVersion: 2
         x: 49
+        y: 426
+        width: 9
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aef5aa158af0ab920800000000000000
+      internalID: 3006732916822269930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: left_hand_large_torch_idle_3
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 425
+        width: 9
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ae6d0680313db7c0800000000000000
+      internalID: -4054030005086359896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: left_hand_large_torch_idle_4
+      rect:
+        serializedVersion: 2
+        x: 1
         y: 333
-        width: 8
-        height: 25
+        width: 12
+        height: 26
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -275,20 +250,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 36e003485dce63300800000000000000
-      internalID: 231632832646090339
+      spriteID: b55aff409b8e6a780800000000000000
+      internalID: -8671988151104854693
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_5
+      name: left_hand_large_torch_idle_5
       rect:
         serializedVersion: 2
-        x: 114
-        y: 333
-        width: 8
-        height: 25
+        x: 65
+        y: 332
+        width: 12
+        height: 26
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -297,20 +272,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5ff997dde2cd46480800000000000000
-      internalID: -8906752069189656587
+      spriteID: ab059582f510e8470800000000000000
+      internalID: 8398651863303016634
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_6
+      name: left_hand_large_torch_idle_6
       rect:
         serializedVersion: 2
-        x: 176
-        y: 333
-        width: 8
-        height: 25
+        x: 6
+        y: 305
+        width: 9
+        height: 24
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -319,20 +294,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3324a05080e4e43d0800000000000000
-      internalID: -3220550887172062669
+      spriteID: f261e88dd5dcfc400800000000000000
+      internalID: 346721499279660591
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_7
+      name: left_hand_large_torch_idle_7
       rect:
         serializedVersion: 2
-        x: 242
-        y: 333
-        width: 8
-        height: 25
+        x: 70
+        y: 304
+        width: 9
+        height: 24
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -341,108 +316,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9a793ce4a64a94a80800000000000000
-      internalID: -8482067646680688727
+      spriteID: 4a6b5811cdc947780800000000000000
+      internalID: -8686145312290130268
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_8
-      rect:
-        serializedVersion: 2
-        x: 50
-        y: 322
-        width: 6
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 5cef16db51e3dde60800000000000000
-      internalID: 7988609577117679301
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: right_hand_torch_walk_9
-      rect:
-        serializedVersion: 2
-        x: 115
-        y: 322
-        width: 6
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: be6fdc7972965f300800000000000000
-      internalID: 285249770179393259
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: right_hand_torch_walk_10
-      rect:
-        serializedVersion: 2
-        x: 177
-        y: 322
-        width: 6
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 58699b6b58844e9f0800000000000000
-      internalID: -440147124441999739
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: right_hand_torch_walk_11
-      rect:
-        serializedVersion: 2
-        x: 243
-        y: 322
-        width: 6
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9e705269234760680800000000000000
-      internalID: -8789209862150748183
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: right_hand_torch_walk_12
+      name: left_hand_large_torch_idle_8
       rect:
         serializedVersion: 2
         x: 13
-        y: 187
-        width: 8
-        height: 35
+        y: 200
+        width: 12
+        height: 25
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -451,20 +338,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: bc0162ce23ff68320800000000000000
-      internalID: 2560014032382070987
+      spriteID: c32daafa052dd32d0800000000000000
+      internalID: -3297248108178910660
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_13
+      name: left_hand_large_torch_idle_9
       rect:
         serializedVersion: 2
         x: 77
-        y: 191
-        width: 8
-        height: 35
+        y: 199
+        width: 12
+        height: 25
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -473,20 +360,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c1206b4cc078f5020800000000000000
-      internalID: 2332731620910826012
+      spriteID: 804464c222178a590800000000000000
+      internalID: -7662750374385269752
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_14
+      name: left_hand_large_torch_idle_10
       rect:
         serializedVersion: 2
-        x: 142
-        y: 188
-        width: 8
-        height: 35
+        x: 18
+        y: 171
+        width: 9
+        height: 22
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -495,20 +382,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 48053087f2483eb00800000000000000
-      internalID: 856673693542338692
+      spriteID: 2ae710f9395cbf8e0800000000000000
+      internalID: -1658514799937356126
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_15
+      name: left_hand_large_torch_idle_11
       rect:
         serializedVersion: 2
-        x: 205
-        y: 190
-        width: 8
-        height: 35
+        x: 82
+        y: 170
+        width: 9
+        height: 22
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -517,20 +404,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: bfffc190b144253b0800000000000000
-      internalID: -5525278909922476037
+      spriteID: 2a39c51800bf0ef00800000000000000
+      internalID: 1144190284941005730
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_16
+      name: left_hand_large_torch_idle_12
       rect:
         serializedVersion: 2
-        x: 37
-        y: 57
-        width: 8
-        height: 36
+        x: 38
+        y: 74
+        width: 12
+        height: 25
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -539,20 +426,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b019edc9ce49ef050800000000000000
-      internalID: 5836265911083766027
+      spriteID: b3d073b53cba9e030800000000000000
+      internalID: 3524537038931430715
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_17
+      name: left_hand_large_torch_idle_13
       rect:
         serializedVersion: 2
         x: 102
-        y: 60
-        width: 8
-        height: 36
+        y: 73
+        width: 12
+        height: 25
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -561,20 +448,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0cb14ac85e8b3f300800000000000000
-      internalID: 284774497501060032
+      spriteID: c5fd08c751168c720800000000000000
+      internalID: 2866647907732348764
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_18
+      name: left_hand_large_torch_idle_14
       rect:
         serializedVersion: 2
-        x: 166
-        y: 58
-        width: 8
-        height: 36
+        x: 43
+        y: 45
+        width: 9
+        height: 23
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -583,20 +470,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b413835f3788c7bc0800000000000000
-      internalID: -3783999555281342133
+      spriteID: ad8c03022096d7d10800000000000000
+      internalID: 2124970057039661274
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: right_hand_torch_walk_19
+      name: left_hand_large_torch_idle_15
       rect:
         serializedVersion: 2
-        x: 230
-        y: 60
-        width: 8
-        height: 36
+        x: 107
+        y: 44
+        width: 9
+        height: 23
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -605,8 +492,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5a8f69b88085ca2c0800000000000000
-      internalID: -4419060340632389467
+      spriteID: ef1e19b8dc51e6810800000000000000
+      internalID: 1760368476902515198
       vertices: []
       indices: 
       edges: []
@@ -625,28 +512,30 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      right_hand_torch_walk_0: -7812510923380136138
-      right_hand_torch_walk_1: -6723649719361563315
-      right_hand_torch_walk_10: -440147124441999739
-      right_hand_torch_walk_11: -8789209862150748183
-      right_hand_torch_walk_12: 2560014032382070987
-      right_hand_torch_walk_13: 2332731620910826012
-      right_hand_torch_walk_14: 856673693542338692
-      right_hand_torch_walk_15: -5525278909922476037
-      right_hand_torch_walk_16: 5836265911083766027
-      right_hand_torch_walk_17: 284774497501060032
-      right_hand_torch_walk_18: -3783999555281342133
-      right_hand_torch_walk_19: -4419060340632389467
-      right_hand_torch_walk_2: 3211000062450242464
-      right_hand_torch_walk_3: 7880015023147661500
-      right_hand_torch_walk_4: 231632832646090339
-      right_hand_torch_walk_5: -8906752069189656587
-      right_hand_torch_walk_6: -3220550887172062669
-      right_hand_torch_walk_7: -8482067646680688727
-      right_hand_torch_walk_8: 7988609577117679301
-      right_hand_torch_walk_9: 285249770179393259
+      left_hand_large_torch_idle_0: 4527137093901879195
+      left_hand_large_torch_idle_1: -8454559618247855792
+      left_hand_large_torch_idle_10: -1658514799937356126
+      left_hand_large_torch_idle_11: 1144190284941005730
+      left_hand_large_torch_idle_12: 3524537038931430715
+      left_hand_large_torch_idle_13: 2866647907732348764
+      left_hand_large_torch_idle_14: 2124970057039661274
+      left_hand_large_torch_idle_15: 1760368476902515198
+      left_hand_large_torch_idle_2: 3006732916822269930
+      left_hand_large_torch_idle_3: -4054030005086359896
+      left_hand_large_torch_idle_4: -8671988151104854693
+      left_hand_large_torch_idle_5: 8398651863303016634
+      left_hand_large_torch_idle_6: 346721499279660591
+      left_hand_large_torch_idle_7: -8686145312290130268
+      left_hand_large_torch_idle_8: -3297248108178910660
+      left_hand_large_torch_idle_9: -7662750374385269752
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+  blockCollection:
+    blocks: []
+  references:
+    version: 2
+    RefIds: []

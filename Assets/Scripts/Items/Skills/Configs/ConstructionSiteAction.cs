@@ -61,6 +61,8 @@ namespace Game.Items.Skills
                         Instance = new ItemInstance { DefinitionId = definition.Id, Durability = definition.MaxDurability, MaxDurability = definition.MaxDurability },
                         Grounded = true, Gravity = 9.81f, CollisionRadius = radius, Position = site.Surface + new float3(0, radius, 0) } });
                     sites.RemoveAtSwapBack(index);
+                    if (definition.Id == 13)
+                        manager.World.GetExistingSystemManaged<Game.World.Saving.WorldStateSystem>()?.RecordDiscovery(13);
                 }
                 else sites[index] = site;
                 hand.Instance = default;

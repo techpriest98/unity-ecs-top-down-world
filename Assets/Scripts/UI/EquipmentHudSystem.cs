@@ -70,6 +70,7 @@ namespace Game.UI
             var skills = EntityManager.GetBuffer<PlayerAvailableSkill>(player, true);
             var references = EntityManager.GetBuffer<ItemDefinitionReference>(
                 libraryQuery.GetSingletonEntity(), true);
+            hud.TrackProgression(World, slots, references);
             hud.UpdateSitePanel(EntityManager, player, references);
             for (int i = 0; i < 2; i++)
             {

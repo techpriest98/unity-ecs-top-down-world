@@ -28,7 +28,7 @@ MonoBehaviour:
   Light: {fileID: 0}
   WorldLightHeight: 0
   IgnitionSource: 0
-  Animation: {fileID: 0}
+  Animation: {fileID: 11400000, guid: 92bf5bd25a4a44ddbf2e85a39e6d14b5, type: 2}
   OnCollision: {fileID: 0}
   Skills:
   - {fileID: 11400000, guid: d011a100000000000000000000000006, type: 2}

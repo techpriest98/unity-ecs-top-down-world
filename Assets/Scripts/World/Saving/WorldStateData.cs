@@ -18,6 +18,7 @@ namespace Game.World.Saving
         public int ChunkSizeX, ChunkSizeY, ChunkSizeZ;
         public ChunkChangesData[] Chunks;
         public EquipmentSlotData[] Equipment;
+        public int[] Discoveries;
         public WorldItemData[] WorldItems;
         public CoastalItemChunkData[] CoastalItemChunks;
         public TreeItemChunkData[] TreeItemChunks;

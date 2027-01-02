@@ -2,6 +2,7 @@ using Game.Items;
 using Game.Items.Skills;
 using Game.Player;
 using Game.World.Rendering;
+using Game.World.Interaction;
 using TMPro;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -23,7 +24,7 @@ namespace Game.UI
         {
             libraryQuery = GetEntityQuery(ComponentType.ReadOnly<ItemDefinitionReference>());
             RequireForUpdate(libraryQuery);
-            RequireForUpdate<PlayerAvailableSkill>();
+            RequireForUpdate<SelectedProjectedCell>();
             RequireForUpdate<ViewDirectionComponent>();
         }
 
@@ -62,34 +63,34 @@ namespace Game.UI
             Entity libraryEntity = libraryQuery.GetSingletonEntity();
             var references = EntityManager.GetBuffer<ItemDefinitionReference>(libraryEntity, true);
             var direction = SystemAPI.GetSingleton<ViewDirectionComponent>().Value;
-            foreach (var (skills, slots, activeHand, player) in SystemAPI.Query<DynamicBuffer<PlayerAvailableSkill>,
-                DynamicBuffer<PlayerEquipmentSlot>, RefRO<PlayerActiveHand>>().WithAll<PlayerTag>().WithEntityAccess())
+            var selection = SystemAPI.GetSingleton<SelectedProjectedCell>();
+            var player = SystemAPI.GetSingletonEntity<SelectedProjectedCell>();
+            if (ProjectedCellInteractionUtility.TryGetPlacementPosition(selection, out var before) &&
+                WorldObjectTargetUtility.TryFind(EntityManager, player, before, true, out var target, out int treeId, out var surface) &&
+                treeId == 0 && EntityManager.HasComponent<WorldItem>(target))
             {
-                foreach (var entry in skills)
+                var world = EntityManager.GetComponentData<WorldItem>(target);
+                if (world.Instance.DefinitionId is 13 or 14 && world.Instance.MaxDurability > 0 &&
+                    ItemDefinitionReference.TryGet(references, world.Instance.DefinitionId, out var definition) &&
+                    definition.WorldSprite != null)
                 {
-                    if (entry.SkillIndex < 0 || entry.SourceSlot != activeHand.ValueRO.Slot ||
-                        PlayerEquipmentUtility.GetItem(slots, entry.SourceSlot) != entry.SourceItem ||
-                        !EntityManager.Exists(entry.Target) || !EntityManager.HasComponent<WorldItem>(entry.Target)) continue;
-                    var producer = SkillProducerUtility.GetSkills(EntityManager, libraryEntity, references, entry.SourceItem);
-                    if (producer == null || entry.SkillIndex >= producer.Length) continue;
-                    var action = FindAvailableRefuel(producer[entry.SkillIndex], EntityManager, player, entry.TargetPosition, checkDistance: false);
-                    if (action == null || !action.CanInspect(EntityManager, player, entry.SourceSlot, entry.SourceItem, entry.Target, entry.TargetPosition)) continue;
-                    var world = EntityManager.GetComponentData<WorldItem>(entry.Target);
-                    if (!ItemDefinitionReference.TryGet(references, world.Instance.DefinitionId, out var definition) || definition.WorldSprite == null) continue;
-                    var anchor = LabelAnchor(entry.TargetPosition, direction, definition.WorldSprite.rect.height / BlockAtlasSettings.WorldItemPixelsPerUnit, Shader.GetGlobalFloat(DepthOrigin));
+                    var height = definition.WorldSprite.rect.height / BlockAtlasSettings.WorldItemPixelsPerUnit;
+                    var anchor = LabelAnchor(surface, direction, height, Shader.GetGlobalFloat(DepthOrigin));
                     var screen = camera.WorldToScreenPoint(anchor);
-                    if (screen.z <= 0 || screen.x < 0 || screen.x > Screen.width || screen.y < 0 || screen.y > Screen.height) continue;
-                    if (canvasObject == null) CreateLabel();
-                    WorldLabelStyle.EnsureApplied(label);
-                    int current = Mathf.CeilToInt(world.Instance.Durability), maximum = Mathf.CeilToInt(world.Instance.MaxDurability);
-                    if (current != shownCurrent || maximum != shownMaximum)
+                    if (screen.z > 0 && screen.x >= 0 && screen.x <= Screen.width && screen.y >= 0 && screen.y <= Screen.height)
                     {
-                        label.SetText("{0} / {1}", (float)current, (float)maximum);
-                        shownCurrent = current; shownMaximum = maximum;
+                        if (canvasObject == null) CreateLabel();
+                        WorldLabelStyle.EnsureApplied(label);
+                        int current = Mathf.CeilToInt(world.Instance.Durability), maximum = Mathf.CeilToInt(world.Instance.MaxDurability);
+                        if (current != shownCurrent || maximum != shownMaximum)
+                        {
+                            label.SetText("{0} / {1}", (float)current, (float)maximum);
+                            shownCurrent = current; shownMaximum = maximum;
+                        }
+                        label.rectTransform.position = new Vector3(screen.x, screen.y, 0);
+                        if (!canvasObject.activeSelf) canvasObject.SetActive(true);
+                        return;
                     }
-                    label.rectTransform.position = new Vector3(screen.x, screen.y, 0);
-                    if (!canvasObject.activeSelf) canvasObject.SetActive(true);
-                    return;
                 }
             }
             Hide();

@@ -174,12 +174,17 @@ namespace Game.Player
                             frameData =
                                 clip.Frames[
                                     direction * clip.FrameCount + frame];
-                            bool leftTorch = part.Part == CharacterPart.LeftHandIgnitedTorch;
-                            if ((leftTorch || part.Part == CharacterPart.RightHandIgnitedTorch) &&
+                            bool leftTorch = part.Part is CharacterPart.LeftHandIgnitedTorch or CharacterPart.LeftHandIgnitedLargeTorch;
+                            if ((leftTorch || part.Part is CharacterPart.RightHandIgnitedTorch or CharacterPart.RightHandIgnitedLargeTorch) &&
                                 flameLookup.HasComponent(visualEntity))
                             {
-                                int plain = FindClip(ref database, leftTorch ? CharacterPart.LeftHandTorch :
-                                    CharacterPart.RightHandTorch, part.AnimationId);
+                                var plainPart = part.Part switch
+                                {
+                                    CharacterPart.LeftHandIgnitedLargeTorch => CharacterPart.LeftHandLargeTorch,
+                                    CharacterPart.RightHandIgnitedLargeTorch => CharacterPart.RightHandLargeTorch,
+                                    _ => leftTorch ? CharacterPart.LeftHandTorch : CharacterPart.RightHandTorch
+                                };
+                                int plain = FindClip(ref database, plainPart, part.AnimationId);
                                 if (plain >= 0)
                                 {
                                     ref var stick = ref database.Clips[plain];

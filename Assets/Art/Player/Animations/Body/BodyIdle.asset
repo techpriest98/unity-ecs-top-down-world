@@ -24,6 +24,7 @@ MonoBehaviour:
   - ZIndex: 0
     OverrideLightPosition: 0
     LightPosition: {x: 0, y: 0, z: 0}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 18
       y: 25
@@ -32,6 +33,7 @@ MonoBehaviour:
   - ZIndex: 0
     OverrideLightPosition: 0
     LightPosition: {x: 0, y: 0, z: 0}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 17
       y: 25
@@ -41,6 +43,7 @@ MonoBehaviour:
   - ZIndex: 0
     OverrideLightPosition: 0
     LightPosition: {x: 0, y: 0, z: 0}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 17
       y: 26
@@ -49,6 +52,7 @@ MonoBehaviour:
   - ZIndex: 0
     OverrideLightPosition: 0
     LightPosition: {x: 0, y: 0, z: 0}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 17
       y: 26
@@ -58,6 +62,7 @@ MonoBehaviour:
   - ZIndex: 0
     OverrideLightPosition: 0
     LightPosition: {x: 0, y: 0, z: 0}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 18
       y: 25
@@ -66,6 +71,7 @@ MonoBehaviour:
   - ZIndex: 0
     OverrideLightPosition: 0
     LightPosition: {x: 0, y: 0, z: 0}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 18
       y: 25
@@ -75,6 +81,7 @@ MonoBehaviour:
   - ZIndex: 0
     OverrideLightPosition: 0
     LightPosition: {x: 0, y: 0, z: 0}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 20
       y: 25
@@ -83,6 +90,7 @@ MonoBehaviour:
   - ZIndex: 0
     OverrideLightPosition: 0
     LightPosition: {x: 0, y: 0, z: 0}
+    FlameOffset: {x: 0, y: 0}
     PackedRect:
       x: 20
       y: 25

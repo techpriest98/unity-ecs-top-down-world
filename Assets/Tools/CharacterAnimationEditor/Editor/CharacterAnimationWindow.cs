@@ -906,12 +906,18 @@ public sealed partial class CharacterAnimationWindow : EditorWindow
     private bool previewFlame;
     private double nextFlameTick;
     private static bool IsLitTorch(AnimationDefinition clip) =>
-        clip.Part == CharacterPart.LeftHandIgnitedTorch || clip.Part == CharacterPart.RightHandIgnitedTorch;
+        clip.Part is CharacterPart.LeftHandIgnitedTorch or CharacterPart.RightHandIgnitedTorch or CharacterPart.LeftHandIgnitedLargeTorch or CharacterPart.RightHandIgnitedLargeTorch;
 
     private AnimationDefinition PreviewSprite(AnimationDefinition clip)
     {
         if (paintNormals || !IsLitTorch(clip)) return clip;
-        var part = clip.Part == CharacterPart.LeftHandIgnitedTorch ? CharacterPart.LeftHandTorch : CharacterPart.RightHandTorch;
+        var part = clip.Part switch
+        {
+            CharacterPart.LeftHandIgnitedLargeTorch => CharacterPart.LeftHandLargeTorch,
+            CharacterPart.RightHandIgnitedLargeTorch => CharacterPart.RightHandLargeTorch,
+            CharacterPart.LeftHandIgnitedTorch => CharacterPart.LeftHandTorch,
+            _ => CharacterPart.RightHandTorch
+        };
         return clips.TryGetValue((part, clip.Id), out var plain) && HasValidSheet(plain) ? plain : clip;
     }
 
@@ -933,7 +939,7 @@ public sealed partial class CharacterAnimationWindow : EditorWindow
         float sx = target.width / CellWidth, sy = target.height / CellHeight;
         var rect = new Rect(target.x + (wick.x - 9) * sx, target.yMax - (wick.y + 16) * sy, 18 * sx, 18 * sy);
         flameMaterial.SetVector("_ClockSeed", new Vector4((float)EditorApplication.timeSinceStartup,
-            clip.Part == CharacterPart.LeftHandIgnitedTorch ? .17f : .73f, previewTorchFuel * .01f, 0));
+            clip.Part is CharacterPart.LeftHandIgnitedTorch or CharacterPart.LeftHandIgnitedLargeTorch ? .17f : .73f, previewTorchFuel * .01f, 0));
         Graphics.DrawTexture(rect, Texture2D.whiteTexture, flameMaterial);
     }
 

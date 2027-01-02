@@ -13,6 +13,14 @@ MonoBehaviour:
   m_Name: PlayerAnimationsDatabase
   m_EditorClassIdentifier: Assembly-CSharp::Game.Player.AnimationDatabase
   Animations:
+  - {fileID: 11400000, guid: 913ec502c28a4bfd8c2faa6a12b1910c, type: 2}
+  - {fileID: 11400000, guid: 1e890bc05ce449969238c5c6c3efd196, type: 2}
+  - {fileID: 11400000, guid: 8af543fe6bdd4321b45cf8ac0ae615e2, type: 2}
+  - {fileID: 11400000, guid: 8723b4155e7c47078d085a47597002c5, type: 2}
+  - {fileID: 11400000, guid: 54e49e942f984ee68212f0bc24718c6e, type: 2}
+  - {fileID: 11400000, guid: cc8e53c9697b4d5884e3bd7b765dfe27, type: 2}
+  - {fileID: 11400000, guid: 7902825c336c413695af23e996952a8b, type: 2}
+  - {fileID: 11400000, guid: 3a786fdeed624ca9b368754faf797711, type: 2}
   - {fileID: 11400000, guid: fdc3d9b77fb3948089e0528f60fa1de6, type: 2}
   - {fileID: 11400000, guid: 4d619e590ea4145c88ea993fb3675c4d, type: 2}
   - {fileID: 11400000, guid: 39b2a89c95cde42b2bc269ec37ddd0af, type: 2}

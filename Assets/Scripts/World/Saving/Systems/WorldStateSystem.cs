@@ -19,6 +19,19 @@ namespace Game.World.Saving
     public partial class WorldStateSystem : SystemBase
     {
         private bool initialized;
+        private readonly HashSet<int> discoveries = new();
+
+        public bool DiscoveriesReady => initialized && string.IsNullOrEmpty(LoadError);
+        public bool RecordDiscovery(int id) => discoveries.Add(id);
+        public bool HasDiscovery(int id) => discoveries.Contains(id);
+        public IEnumerable<int> Discoveries => discoveries;
+
+        private int[] CaptureDiscoveries()
+        {
+            var ids = new List<int>(discoveries);
+            ids.Sort();
+            return ids.ToArray();
+        }
 
         public string LoadError { get; private set; }
 
@@ -116,6 +129,8 @@ namespace Game.World.Saving
             Entity itemOwner = itemLibraryQuery.GetSingletonEntity();
             if (!EntityManager.HasBuffer<TreeResinRecord>(itemOwner)) EntityManager.AddBuffer<TreeResinRecord>(itemOwner);
             var resinRecords = EntityManager.GetBuffer<TreeResinRecord>(itemOwner);
+            if (data.Discoveries != null) discoveries.UnionWith(data.Discoveries);
+
             resinRecords.Clear();
             if (data.TreeResinRecords != null)
                 foreach (var resin in data.TreeResinRecords)
@@ -571,6 +586,7 @@ namespace Game.World.Saving
 
                     Chunks = CaptureChanges(),
                     Equipment = CaptureEquipment(player),
+                    Discoveries = CaptureDiscoveries(),
                     WorldItems = CaptureWorldItems(),
                     CoastalItemChunks = CaptureCoastalItemChunks(),
                     TreeItemChunks = CaptureTreeItemChunks(),
