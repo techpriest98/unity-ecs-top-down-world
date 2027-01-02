@@ -472,6 +472,10 @@ namespace Game.World.Chunks
 
             if (shoreDistanceMap.IsCreated)
                 shoreDistanceMap.Dispose();
+
+            PlateauLake.Carve(blocks, splits, columns, chunkCoordinate, worldSeed,
+                worldSettings.WaterSurfaceHeight, blockDatabase.CreateBlock(BlockId.RiverWater),
+                blockDatabase.CreateBlock(BlockId.Turf));
         }
 
         // ================================================================

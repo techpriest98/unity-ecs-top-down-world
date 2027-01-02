@@ -14,6 +14,7 @@ namespace Game.Items
         public string Description;
         public Sprite Icon;
         public Sprite WorldSprite;
+        [Min(0.01f)] public float WorldSpriteScale = 1f;
         public bool WorldSpriteUpright;
         public bool IsStructure;
         public bool PreserveWhenDepleted;

@@ -91,13 +91,7 @@ namespace Game.World.Rendering
             }
         }
 
-        [Header("Terrain Height Readability (GPU)")]
-        [SerializeField, Range(0f, 1f)] private float terrainHeightStrength = .3f;
-        [SerializeField] private Color terrainHeightTint = new Color(.62f, .73f, .85f, 1f);
-        [SerializeField] private Vector2 terrainHeightRange = new Vector2(.5f, 6f);
-        [SerializeField, Range(0f, 1f)] private float terrainHeightDesaturation = .65f;
         private float terrainReferenceHeight;
-        private bool hasTerrainReference;
         [Header("Player Sun Shadow (experimental)")]
         [SerializeField] private bool playerSunShadow = true;
         [SerializeField, Range(0f, 1f)] private float playerSunShadowStrength = .8f;
@@ -114,10 +108,9 @@ namespace Game.World.Rendering
         public bool PlayerLocalShadowsEnabled => playerLocalShadows;
         public float PlayerLocalShadowStrength => playerLocalShadowStrength;
         public float PlayerLocalShadowRadiusPadding => playerLocalShadowRadiusPadding;
-        public void SetTerrainReferenceHeight(float height, bool valid)
+        public void SetTerrainReferenceHeight(float height)
         {
             terrainReferenceHeight = height;
-            hasTerrainReference = valid;
         }
 
         [Header("Shared Resources")]
@@ -514,12 +507,6 @@ namespace Game.World.Rendering
             if (LocalProjectionRenderer.Instance != null) LocalProjectionRenderer.Instance.ApplyCoverage(layerPropertyBlock, localLayer);
             layerPropertyBlock.SetFloat("_ChunkBordersEnabled", ChunkBorderDebug.Enabled ? 1f : 0f);
             layerPropertyBlock.SetVector("_ChunkBorderFacing", new Vector4(sideFaceNormal.x,sideFaceNormal.y,sideFaceNormal.z,0));
-            layerPropertyBlock.SetVector("_TerrainHeightParams", new Vector4(terrainReferenceHeight,
-                hasTerrainReference ? terrainHeightStrength : 0f, terrainHeightRange.x,
-                Mathf.Max(.01f, terrainHeightRange.y - terrainHeightRange.x)));
-            Color heightTint = terrainHeightTint.linear;
-            layerPropertyBlock.SetVector("_TerrainHeightTint", new Vector4(heightTint.r, heightTint.g,
-                heightTint.b, terrainHeightDesaturation));
             layerPropertyBlock.SetFloat("_ShoreFoamTime", shoreFoamTime);
             layerPropertyBlock.SetVector("_OceanSurfaceOrigin", oceanSurfaceOrigin);
             if (oceanFoamAtlas == null) oceanFoamAtlas = Resources.Load<Texture2D>("OceanFoamAtlas");

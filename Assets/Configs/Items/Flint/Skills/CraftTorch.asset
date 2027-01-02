@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: 17
   DisplayName: Craft Torch
   Description: Wrap the resin-coated stick with a grass bundle.
-  Icon: {fileID: 3305191282884748519, guid: 212c4fb81804b5e468a82cbfc4e61351, type: 3}
+  Icon: {fileID: 7509860518518112746, guid: c8efbf867c440ec4aa9cb69393e8395e, type: 3}
   InputBinding:
     Button: 1
     Key: 17

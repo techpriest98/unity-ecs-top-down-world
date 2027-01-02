@@ -16,7 +16,11 @@ namespace Game.Items
     {
         private Material material;
         private Material aboveFogMaterial;
+        private Texture2D grassColors, grassNormals;
+        private Texture2D willowColors, willowNormals;
+        private bool grassLoaded;
         private readonly List<WorldItemDrawBatch> batches = new();
+        private Game.World.Time.WorldWind grassWind;
         private readonly WorldItemSpriteAtlas spriteAtlas = new();
         public int LastVisibleItemCount { get; private set; }
         public int LastDrawCallCount { get; private set; }
@@ -58,6 +62,9 @@ namespace Game.Items
         {
             if (aboveFogMaterial != null) Object.Destroy(aboveFogMaterial);
             aboveFogMaterial = null;
+            grassLoaded = false;
+            grassColors = grassNormals = null;
+            willowColors = willowNormals = null;
             foreach (var batch in batches) batch.Dispose();
             batches.Clear(); LastVisibleItemCount = LastDrawCallCount = 0;
             spriteAtlas.Dispose();
@@ -79,7 +86,45 @@ namespace Game.Items
                 ? EntityManager.GetComponentData<WorldItemAtlasReference>(libraryEntity).Atlas.Value : null;
             spriteAtlas.Ensure(references, savedAtlas);
             var direction = SystemAPI.GetSingleton<ViewDirectionComponent>().Value;
+            if (!grassLoaded)
+            {
+                grassColors = Resources.Load<Texture2D>("GrassVariantsColor");
+                grassNormals = Resources.Load<Texture2D>("GrassVariantsNormal");
+                willowColors = Resources.Load<Texture2D>("WillowVariantsColor");
+                willowNormals = Resources.Load<Texture2D>("WillowVariantsNormal");
+                grassLoaded = true;
+            }
+            bool variants = grassColors != null && grassNormals != null;
+            bool willowVariants = willowColors != null && willowNormals != null;
+            if (willowVariants)
+            {
+                Shader.SetGlobalTexture("_WillowColors", willowColors);
+                Shader.SetGlobalTexture("_WillowNormals", willowNormals);
+            }
+            if (variants)
+            {
+                Shader.SetGlobalTexture("_GrassColors", grassColors);
+                Shader.SetGlobalTexture("_GrassNormals", grassNormals);
+            }
+            SystemAPI.TryGetSingleton<Game.World.Generation.WorldSeedComponent>(out var worldSeed);
+            // Read the same simulation clock and integrated wind as ocean waves.
+            SystemAPI.TryGetSingleton<Game.World.Time.WorldWind>(out var currentWind);
+            // Hold a complete pose for at least .2 simulation seconds even at
+            // maximum wind speed (WaveTime advances at up to 1.35x).
+            if (!grassWind.Initialized || !currentWind.Initialized || grassWind.Seed != currentWind.Seed ||
+                currentWind.WaveTime < grassWind.WaveTime || currentWind.WaveTime - grassWind.WaveTime >= .27f ||
+                (currentWind.Strength == 0f && grassWind.Strength != 0f))
+                grassWind = currentWind;
+            var wind = grassWind;
+            float2 right = ViewDirectionUtility.Right(direction);
+            Shader.SetGlobalVector("_GrassWind", new Vector4(wind.Drift.x, wind.Drift.y,
+                wind.WaveTime, wind.Initialized ? wind.Strength : 0f));
+            Shader.SetGlobalVector("_GrassWindView", new Vector4(math.dot(wind.Direction, right),
+                math.dot(wind.Direction, new float2(right.y, -right.x)), 0f, 0f));
             bool hasLighting = SystemAPI.TryGetSingleton<SunShadowState>(out var shadow);
+            float3 sun = math.normalizesafe(shadow.ActiveLight.DirectionToLight);
+            Shader.SetGlobalVector("_GrassSun", new Vector4(math.dot(sun.xz, right), sun.y,
+                math.dot(sun.xz, (float2)ViewDirectionUtility.Forward(direction)), 0));
             UpdateCameraPlanes();
             bool hasGrounded = false;
             foreach (var item in SystemAPI.Query<RefRO<WorldItem>>())
@@ -129,11 +174,32 @@ namespace Game.Items
                 var visibleRect = sprite.textureRect;
                 var trimOffset = sprite.textureRectOffset;
                 var rect = GetSpriteRect(projected, new float2(sprite.rect.width, sprite.rect.height),
-                    new float2(visibleRect.width, visibleRect.height), new float2(trimOffset.x, trimOffset.y), upright);
+                    new float2(visibleRect.width, visibleRect.height), new float2(trimOffset.x, trimOffset.y), upright,
+                    spriteAtlas.GetScale(item.ValueRO.Instance.DefinitionId));
                 float left = rect.x, bottom = rect.y, width = rect.z, height = rect.w;
+                bool grass = item.ValueRO.Grounded && item.ValueRO.Instance.DefinitionId == TreeItemPlacement.TallGrassId;
+                bool willow = item.ValueRO.Grounded && item.ValueRO.Instance.DefinitionId == TreeItemPlacement.WillowBushId;
+                bool useVariants = (grass && variants) || (willow && willowVariants);
+                int plantWidth = willow ? 40 : 32, plantHeight = willow ? 64 : 40;
+                if (useVariants)
+                {
+                    width = plantWidth / BlockAtlasSettings.WorldItemPixelsPerUnit;
+                    height = plantHeight / BlockAtlasSettings.WorldItemPixelsPerUnit;
+                    left = projected.x - width * .5f;
+                    bottom = projected.y;
+                    rect = new Vector4(left, bottom, width, height);
+                }
+                const int ignitedTorchId = 2;
+                bool flame = item.ValueRO.Instance.DefinitionId == ignitedTorchId;
+                const float pixel = 1f / BlockAtlasSettings.WorldItemPixelsPerUnit;
+                // Center of the wrapped head at (25, 9), measured from bottom left.
+                float wickX = projected.x + 9 * pixel, wickY = projected.y + pixel;
+                const float swayMargin = 3f / BlockAtlasSettings.WorldItemPixelsPerUnit;
                 const float depth = -0.9f;
                 var bounds = new Bounds(new Vector3(left + width * .5f, bottom + height * .5f, depth),
-                    new Vector3(width, height, .1f));
+                    new Vector3(width + (grass || willow ? 2f * swayMargin : 0f), height, .1f));
+                if (flame) bounds.Encapsulate(new Bounds(new Vector3(wickX, wickY + 7 * pixel, depth),
+                    new Vector3(18 * pixel, 18 * pixel, .1f)));
                 if (fogRenderer != null) bounds = fogRenderer.SurfaceDepthBounds(bounds);
                 // Reject before ground-light lookup and batching.
                 // Use the full sprite bounds, not its anchor, at screen edges.
@@ -159,6 +225,8 @@ namespace Game.Items
                 {
                     Rect = rect,
                     Uv = atlasUv,
+                    Reserved = grass || willow ? new Vector4(surfacePosition.x, surfacePosition.z,
+                        visibleRect.width, visibleRect.height) : default,
                     // W is physical render depth at the sprite centre. Grounded
                     // sprites slope with Top; airborne sprites stay upright.
                     Flags = new Vector4(depth, 0, item.ValueRO.Grounded && !upright ? 1 : 0,
@@ -167,6 +235,16 @@ namespace Game.Items
                 };
                 if (hasLighting && item.ValueRO.Grounded)
                     ApplyGroundLighting(ref data, surfacePosition, direction, shadow);
+                if (useVariants)
+                {
+                    int2 cell = (int2)math.floor(surfacePosition.xz);
+                    int variant = willow
+                        ? 16 + (int)(math.hash(new uint3((uint)cell.x, (uint)cell.y, worldSeed.Value ^ 0x524F4453u)) & 15u)
+                        : TreeItemPlacement.GrassVariant(cell, worldSeed.Value);
+                    data.Reserved.z = plantWidth;
+                    data.Reserved.w = plantHeight;
+                    data.Ambient.w = variant + 1;
+                }
                 if (currentBatch == null || !currentBatch.CanAppend(texture, aboveFog))
                 {
                     if (usedBatches == batches.Count) batches.Add(new WorldItemDrawBatch());
@@ -174,6 +252,24 @@ namespace Game.Items
                     currentBatch.Begin(texture, aboveFog);
                 }
                 currentBatch.Add(data, bounds);
+                if (flame)
+                {
+                    if (!currentBatch.CanAppend(texture, aboveFog))
+                    {
+                        if (usedBatches == batches.Count) batches.Add(new WorldItemDrawBatch());
+                        currentBatch = batches[usedBatches++];
+                        currentBatch.Begin(texture, aboveFog);
+                    }
+                    // Upright emitter shares the wick's depth, even when the stick lies flat.
+                    float wickDepth = data.Flags.w + 2f * (wickY - rect.y - rect.w * .5f) * data.Flags.z;
+                    currentBatch.Add(new WorldItemDrawData
+                    {
+                        Rect = new Vector4(wickX - 9 * pixel, wickY - 2 * pixel, 18 * pixel, 18 * pixel),
+                        Reserved = new Vector4(UnityEngine.Time.time, (entity.Index & 1023) * .618034f, -1,
+                            item.ValueRO.Instance.DurabilityFraction),
+                        Flags = new Vector4(depth, 0, 0, wickDepth - 6 * pixel - .001f)
+                    }, bounds);
+                }
                 LastVisibleItemCount++;
             }
             using (SubmitMarker.Auto())
@@ -196,9 +292,9 @@ namespace Game.Items
 
         // Atlas UVs contain textureRect, which may be smaller than sprite.rect.
         // Draw that crop at its original offset, not stretched across the canvas.
-        internal static Vector4 GetSpriteRect(float2 anchor, float2 canvasPixels, float2 visiblePixels, float2 offsetPixels, bool upright)
+        internal static Vector4 GetSpriteRect(float2 anchor, float2 canvasPixels, float2 visiblePixels, float2 offsetPixels, bool upright, float scale = 1f)
         {
-            const float ppu = BlockAtlasSettings.WorldItemPixelsPerUnit;
+            float ppu = BlockAtlasSettings.WorldItemPixelsPerUnit / (scale > 0f ? scale : 1f);
             float2 size = visiblePixels / ppu;
             float2 bottomLeft = anchor - new float2(canvasPixels.x, upright ? 0f : canvasPixels.y) * (.5f / ppu) + offsetPixels / ppu;
             return new Vector4(bottomLeft.x, bottomLeft.y, size.x, size.y);

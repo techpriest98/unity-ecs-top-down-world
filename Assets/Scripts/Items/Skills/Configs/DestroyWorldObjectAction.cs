@@ -164,7 +164,7 @@ namespace Game.Items.Skills
             return owner != Entity.Null;
         }
 
-        private static bool Matches(float3 position, int3 cell, float height) =>
+        internal static bool Matches(float3 position, int3 cell, float height) =>
             (int)math.floor(position.x) == cell.x && (int)math.floor(position.z) == cell.z && math.abs(position.y - height) <= .01f;
     }
 }

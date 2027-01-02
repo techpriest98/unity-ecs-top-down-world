@@ -216,7 +216,7 @@ namespace Game.World.Lighting
         private static bool IsOpaque(BlockId blockId)
         {
             return BlockUtility.IsSolid(blockId) &&
-                   blockId != BlockId.OceanWater;
+                   blockId != BlockId.OceanWater && blockId != BlockId.RiverWater;
         }
     }
 }

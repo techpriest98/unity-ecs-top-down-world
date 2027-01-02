@@ -184,6 +184,7 @@ public sealed partial class CharacterAnimationWindow
             }
         }
         previewHandLights = EditorGUILayout.Toggle("Item lights", previewHandLights);
+        previewTorchFuel = EditorGUILayout.Slider("Torch durability (%)", previewTorchFuel, 0f, 100f);
         previewFootLight = EditorGUILayout.Toggle("Feet light", previewFootLight);
         if (previewFootLight)
         {
@@ -192,7 +193,7 @@ public sealed partial class CharacterAnimationWindow
             footIntensity = EditorGUILayout.Slider("Intensity", footIntensity, 0, 2);
             footColor = EditorGUILayout.ColorField("Color", footColor);
         }
-        EditorGUILayout.HelpBox("Isolated lighting: no world-block occlusion. Item lights use saved anchors; +Z toward camera in every direction. Full durability. Feet light position: right / up / toward camera, in world units.", MessageType.Info);
+        EditorGUILayout.HelpBox("Item lights use saved anchors. +Z points toward the camera. Torch durability affects both hands in this preview only.", MessageType.Info);
         if(hasUnsavedChanges)GUILayout.Label("Unsaved normal edits — switch to Paint to save.",EditorStyles.wordWrappedMiniLabel);
         if(!string.IsNullOrEmpty(normalPreviewError))EditorGUILayout.HelpBox(normalPreviewError,MessageType.Warning);
         return;
@@ -254,7 +255,8 @@ public sealed partial class CharacterAnimationWindow
             var light=item.Light;
             previewLightingDepths[i]=PlayerNormalTestUtility.EmitterSurfaceDepth(offset.z,previewHeight);
             if(!previewHandLights) continue;
-            previewEmitters[count]=new Vector4(offset.x,offset.y,offset.z,Mathf.Clamp(light.Radius,0,8));
+            float radius = IsLitTorch(clip) ? Mathf.Lerp(light.RadiusAtZeroDurability, light.Radius, previewTorchFuel * .01f) : light.Radius;
+            previewEmitters[count]=new Vector4(offset.x,offset.y,offset.z,Mathf.Clamp(radius,0,8));
             previewEmitterColors[count]=math.saturate(new float3(light.Color.r,light.Color.g,light.Color.b)*light.Intensity);
             count++;
         }

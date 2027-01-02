@@ -71,6 +71,8 @@ namespace Game.World.Generation.Biomes
         {
             if (terrainSample.HasRockCover)
                 return RockyShoreTerrain.GetCoveredBlock(y * 2, waterLevel, terrainSample);
+            if (y >= terrainSample.Height && terrainSample.Biome != WorldBiome.Ocean &&
+                terrainSample.Biome != WorldBiome.RockyShore) return BlockId.Air;
             int depth =
                 terrainSample.Height - 1 - y;
 

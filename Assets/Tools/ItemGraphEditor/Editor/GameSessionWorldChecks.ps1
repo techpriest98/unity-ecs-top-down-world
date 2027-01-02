@@ -51,13 +51,19 @@ public static class SessionChecks {
  public static void Run(){
   var baseWorld=new Unity.Entities.World("Base");Unity.Entities.World.Base=baseWorld;
   for(int cycle=0;cycle<2;cycle++){
-   var load=Game.Scenes.GameSessionWorld.LoadGameScene("WorldScene");var game=UnityEngine.SceneManagement.SceneManager.LoadedInto;
+   var load=Game.Scenes.GameSessionWorld.LoadGameScene(cycle==0?"Intro":"WorldScene");var game=UnityEngine.SceneManagement.SceneManager.LoadedInto;
    Check(game!=baseWorld&&game.InLoop,"Game scene not isolated");
    Check(baseWorld.HasSceneLoader&&game.HasSceneLoader,"Scene resolver lost its cached SceneSystem");
    Check(!baseWorld.GetExistingSystemManaged<Unity.Entities.InitializationSystemGroup>().Enabled,"Base scene resolver still updating");
    Check(Game.Scenes.GameSessionWorld.ActiveWorld==game,"Gameplay consumers resolve the base World");
    Check(Unity.Entities.World.PeekWorldStack()==baseWorld,"Scope leaked after load request");
    Check(!baseWorld.GetExistingSystemManaged<Unity.Entities.SimulationSystemGroup>().Enabled,"Base simulation still updating");load.Complete();
+   if(cycle==0){
+    var next=Game.Scenes.GameSessionWorld.ContinueFromIntro("WorldScene");
+    Check(UnityEngine.SceneManagement.SceneManager.LoadedInto==game && Game.Scenes.GameSessionWorld.ActiveWorld==game,"Intro created a second session");
+    Check(Unity.Entities.World.PeekWorldStack()==baseWorld,"Intro leaked its world scope");
+    next.Complete();
+   }
    UnityEngine.AsyncOperation menu;
    using(new Unity.Entities.World.ActiveWorldScope(game)){
     menu=Game.Scenes.GameSessionWorld.LoadMainMenu("MainMenu");menu.Complete();
@@ -72,7 +78,7 @@ public static class SessionChecks {
   UnityEngine.SceneManagement.SceneManager.FailNext=true;bool failed=false;
   try{Game.Scenes.GameSessionWorld.LoadGameScene("WorldScene");}catch(InvalidOperationException){failed=true;}
   Game.Scenes.GameSessionWorld.FinishPendingDisposal();Check(failed&&baseWorld.IsCreated&&baseWorld.HasSceneLoader,"Load failure cleanup failed");
-  var retry=Game.Scenes.GameSessionWorld.LoadGameScene("WorldScene");retry.Complete();
+  var retry=Game.Scenes.GameSessionWorld.ContinueFromIntro("WorldScene");retry.Complete();
   var exit=Game.Scenes.GameSessionWorld.LoadMainMenu("MainMenu");exit.Complete();Game.Scenes.GameSessionWorld.FinishPendingDisposal();
  }
 }

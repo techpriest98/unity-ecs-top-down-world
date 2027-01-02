@@ -17,12 +17,14 @@ namespace Game.World.Interaction
     {
         private Material material;
         private MaterialPropertyBlock properties;
+        private MaterialPropertyBlock siteProperties;
 
         protected override void OnCreate()
         {
             RequireForUpdate<SelectedProjectedCell>();
             RequireForUpdate<ViewDirectionComponent>();
             properties = new MaterialPropertyBlock();
+            siteProperties = new MaterialPropertyBlock();
         }
 
         protected override void OnUpdate()
@@ -37,6 +39,22 @@ namespace Game.World.Interaction
                 return;
 
             SelectedProjectedCell selection = SystemAPI.GetSingleton<SelectedProjectedCell>();
+            var siteOwner = SystemAPI.GetSingletonEntity<SelectedProjectedCell>();
+            if (EntityManager.HasBuffer<ConstructionSite>(siteOwner))
+            {
+                var sites = EntityManager.GetBuffer<ConstructionSite>(siteOwner, true);
+                if (sites.Length > 0 && SystemAPI.TryGetSingletonEntity<ItemDefinitionReference>(out var library))
+                {
+                    var definitions = EntityManager.GetBuffer<ItemDefinitionReference>(library, true);
+                    var view = SystemAPI.GetSingleton<ViewDirectionComponent>().Value;
+                    foreach (var site in sites)
+                    {
+                        if (!ItemDefinitionReference.TryGet(definitions, site.BlueprintId, out var blueprint) ||
+                            blueprint.WorldSprite == null) continue;
+                        DrawSite(site.Surface, blueprint, view);
+                    }
+                }
+            }
             if (!selection.IsValid)
                 return;
 
@@ -99,6 +117,44 @@ namespace Game.World.Interaction
             Graphics.RenderPrimitives(parameters, MeshTopology.Triangles, 6, 1);
         }
 
+        private void DrawSite(float3 surface, ItemDefinition blueprint, ViewDirection direction)
+        {
+            var anchor = WorldPositionProjectionUtility.Project(surface, direction) + new float2(0, .25f);
+            if (!WorldRenderDebug.Enabled && !LocalProjectionRenderer.Instance.CoversTile(
+                (int2)math.floor(anchor * new float2(1, 2)))) return;
+
+            float depth = 2f * (anchor.y - surface.y - 9f) - Shader.GetGlobalFloat("_TerrainDepthOrigin");
+            siteProperties.Clear();
+            siteProperties.SetFloat("_CursorObjectAnchorY", anchor.y);
+            siteProperties.SetFloat("_CursorObjectDepth", depth - .004f);
+            siteProperties.SetColor("_CursorColor", new Color(.18f, .8f, 1f, .82f));
+            siteProperties.SetFloat("_CursorObjectMode", 1f);
+            siteProperties.SetFloat("_CursorObjectSlope", 1f);
+            DrawSiteQuad(new Vector4(anchor.x - .5f, anchor.y - .25f, 1, .5f), depth);
+
+            var sprite = blueprint.WorldSprite;
+            var crop = sprite.textureRect;
+            var offset = sprite.textureRectOffset;
+            var texture = sprite.texture;
+            var rect = WorldItemRenderSystem.GetSpriteRect(anchor, new float2(sprite.rect.width, sprite.rect.height),
+                new float2(crop.width, crop.height), new float2(offset.x, offset.y), true, blueprint.WorldSpriteScale);
+            siteProperties.SetFloat("_CursorObjectMode", 2f);
+            siteProperties.SetFloat("_CursorObjectSlope", 0f);
+            siteProperties.SetTexture("_SiteTexture", texture);
+            siteProperties.SetVector("_SiteUV", new Vector4(crop.x / texture.width, crop.y / texture.height,
+                crop.width / texture.width, crop.height / texture.height));
+            DrawSiteQuad(rect, depth);
+        }
+
+        private void DrawSiteQuad(Vector4 rect, float depth)
+        {
+            siteProperties.SetVector("_CursorRect", rect);
+            var bounds = new Bounds(new Vector3(rect.x + rect.z * .5f, rect.y + rect.w * .5f, depth),
+                new Vector3(rect.z, rect.w, 1.1f));
+            Graphics.RenderPrimitives(new RenderParams(material) { matProps = siteProperties, worldBounds = bounds },
+                MeshTopology.Triangles, 6, 1);
+        }
+
         private bool DrawObjectTarget(Entity target, int treeId, float3 surface, ViewDirection direction)
         {
             var anchor = WorldPositionProjectionUtility.Project(surface, direction) + new float2(0, .25f);
@@ -116,7 +172,7 @@ namespace Game.World.Interaction
                 var offset = sprite.textureRectOffset;
                 upright = definition.WorldSpriteUpright;
                 rect = WorldItemRenderSystem.GetSpriteRect(anchor, new float2(sprite.rect.width, sprite.rect.height),
-                    new float2(crop.width, crop.height), new float2(offset.x, offset.y), upright);
+                    new float2(crop.width, crop.height), new float2(offset.x, offset.y), upright, definition.WorldSpriteScale);
             }
             else
             {

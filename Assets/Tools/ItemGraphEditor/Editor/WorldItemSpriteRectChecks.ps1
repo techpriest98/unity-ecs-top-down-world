@@ -33,6 +33,8 @@ DEPTH
   }
   var asym=GetSpriteRect(anchor,new float2(32,16),new float2(20,9),new float2(3,6),false);
   Check(math.abs(asym.x-(anchor.x-13f/ppu))<.0001f&&math.abs(asym.y-(anchor.y-2f/ppu))<.0001f,"Asymmetric trim offset lost");
+  var rope=GetSpriteRect(anchor,new float2(56,28),new float2(56,28),float2.zero,false,0.7692308f);
+  Check(math.abs(rope.z-1f)<.0001f && math.abs(rope.w-.5f)<.0001f && math.abs(rope.x+rope.z*.5f-anchor.x)<.0001f && math.abs(rope.y+rope.w*.5f-anchor.y)<.0001f,"Rope scale or centre changed");
   var full=GetSpriteRect(anchor,new float2(32,16),new float2(32,16),float2.zero,false);
   Check(full.x==anchor.x-16f/ppu&&full.y==anchor.y-8f/ppu&&full.z==32f/ppu&&full.w==16f/ppu&&TrimDepthOffset(full,anchor.y,true)==0,"Untrimmed items regressed");
  }

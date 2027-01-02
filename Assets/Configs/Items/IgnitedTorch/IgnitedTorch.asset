@@ -16,7 +16,7 @@ MonoBehaviour:
   DisplayName: Ignited Torch
   Description: Slowly burns away
   Icon: {fileID: -1210938195817157235, guid: b05ac901555f2b541a262fb0354249b8, type: 3}
-  WorldSprite: {fileID: -4771726919913344934, guid: 7898f01ac649f69498bc9b556413e918, type: 3}
+  WorldSprite: {fileID: -5983094515489727769, guid: a262ae1dd34bd42429d17bc510e83124, type: 3}
   MaxDurability: 100
   DurabilityDecay: {fileID: 11400000, guid: 74d5ebc1847d4d4b9ddca7ee2c4a209b, type: 2}
   AllowedSlots: -1

@@ -465,6 +465,19 @@ public static class HalfProjectionChecks {
     Check(remainingFaces.Count==originalFaces.Count && remainingFaces.Any(c=>c.FaceType==ProjectedFaceType.Top && !c.IsCutTop),
      $"Half floor at feet was clipped: {view}, {floorMaterial}");
    }
+   foreach(var support in new[]{BlockId.Air,BlockId.OceanWater,BlockId.RiverWater}) {
+    var bridge=new Dictionary<int3,BlockData>{{floorPosition-new int3(0,1,0),new BlockData(support,255)}};
+    Check(!Build(bridge,view,true).solid.Any(c=>c.IsCutTop),"Cap without bridge");
+    foreach(var deck in new[]{half,full}) {
+     bridge[floorPosition]=deck;
+     Check(Build(bridge,view,true).solid.Count(c=>c.IsCutTop && !c.IsLowerHalf && c.BlockId==BlockId.Stone)==1,
+      $"Missing bridge cap {view} {support} {deck.Shape}");
+     Check(!Build(bridge,view).solid.Any(c=>c.IsCutTop),"Unclipped bridge cap");
+    }
+    var splitDeck=new Dictionary<int3,CellContents>{{floorPosition,new CellContents(new BlockPart(support,255),new BlockPart(BlockId.Stone,255))}};
+    Check(Build(bridge,view,true,splitDeck,7.5f).solid.Count(c=>c.IsCutTop && c.IsLowerHalf)==1,
+     $"Missing half-height bridge cap {view} {support}");
+   }
    var wallMap=new Dictionary<Unity.Mathematics.int3,Game.World.Blocks.BlockData>{{floorPosition,new Game.World.Blocks.BlockData(BlockId.Stone,255)}};
    var cutWall=Build(wallMap,view,true,playerHeight:7.5f).solid;
    Check(cutWall.Any(c=>c.FaceType==ProjectedFaceType.SideLower && !c.IsCutSide) &&

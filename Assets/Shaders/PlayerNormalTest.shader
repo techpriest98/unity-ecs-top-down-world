@@ -14,6 +14,7 @@ Shader "Game/Player/AnimatedNormals"
         [HideInInspector] _SpriteIndex("Atlas Page", Float) = 0
         [HideInInspector] _PlayerLightColor("Legacy Lighting", Color) = (1,1,1,1)
         [HideInInspector] _SpriteGeometry("Frame Size / Offset", Vector) = (0,0,0,0)
+        [HideInInspector] _HeldFlame("Wick XY / Phase / Durability", Vector) = (0,0,0,0)
         [HideInInspector] _SpriteLightingDepth("Physical Lighting Depth", Float) = 0
     }
     SubShader
@@ -43,12 +44,15 @@ Shader "Game/Player/AnimatedNormals"
             SamplerState player_point_clamp_sampler;
             CBUFFER_START(UnityPerMaterial)
                 float4 _UvScaleOffset, _PlayerLightColor, _SpriteGeometry;
+                float4 _HeldFlame;
                 float _SpriteIndex, _NormalStrength, _NormalDebug;
                 float _Cutoff;
                 float _PaintedDetailsEnabled;
                 float _PaintedBlend;
                 float _SpriteLightingDepth;
             CBUFFER_END
+            float4 _GrassWind, _GrassWindView;
+            #include "TorchFlame.hlsl"
             float4 _BodyNormalAmbient, _BodyNormalSun, _BodyNormalLocal;
             float4 _BodyNormalSunDirection;
             float4 _BodyNormalPointPositions[8], _BodyNormalPointColors[8];
@@ -84,6 +88,7 @@ Shader "Game/Player/AnimatedNormals"
                     UNITY_DOTS_INSTANCED_PROP(float4, _UvScaleOffset)
                     UNITY_DOTS_INSTANCED_PROP(float4, _PlayerLightColor)
                     UNITY_DOTS_INSTANCED_PROP(float4, _SpriteGeometry)
+                    UNITY_DOTS_INSTANCED_PROP(float4, _HeldFlame)
                     UNITY_DOTS_INSTANCED_PROP(float, _SpriteIndex)
                     UNITY_DOTS_INSTANCED_PROP(float, _SpriteLightingDepth)
                 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
@@ -110,6 +115,18 @@ Shader "Game/Player/AnimatedNormals"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+                float4 flame = PLAYER_PROP(float4, _HeldFlame);
+                if (flame.w > 0)
+                {
+                    float4 frame = PLAYER_PROP(float4, _SpriteGeometry);
+                    float2 size = frame.xy * float2(64,128);
+                    float2 wick = flame.xy - (frame.zw + .5) * float2(64,128) + size * .5;
+                    float2 lo = min(0, wick - float2(9,2));
+                    float2 hi = max(size, wick + float2(9,16));
+                    float2 expanded = lerp(lo, hi, input.uv) / max(size, 1);
+                    input.positionOS.xy += expanded - input.uv;
+                    input.uv = expanded;
+                }
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
                 positionWS.z = PlayerSurfaceDepth(positionWS.z);
                 output.positionCS = TransformWorldToHClip(positionWS);
@@ -119,6 +136,19 @@ Shader "Game/Player/AnimatedNormals"
             float4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
+                float4 flame = PLAYER_PROP(float4, _HeldFlame);
+                if (flame.w > 0)
+                {
+                    float4 frame = PLAYER_PROP(float4, _SpriteGeometry);
+                    float2 cell = ((input.uv - .5) * frame.xy + frame.zw + .5) * float2(64,128);
+                    float2 fireUv = (cell - flame.xy + float2(9,2)) / 18;
+                    if (all(fireUv >= 0) && all(fireUv < 1))
+                    {
+                        float4 fire = TorchFlame(fireUv, float2(_Time.y, flame.z), true, flame.w);
+                        if (fire.a > 0) return fire;
+                    }
+                    if (any(input.uv < 0) || any(input.uv >= 1)) discard;
+                }
                 float4 rect = PLAYER_PROP(float4, _UvScaleOffset);
                 float page = PLAYER_PROP(float, _SpriteIndex);
                 float2 uv = input.uv * rect.xy + rect.zw;

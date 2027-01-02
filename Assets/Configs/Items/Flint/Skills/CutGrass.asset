@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: CutGrass
   m_EditorClassIdentifier: 
   Id: 23
-  DisplayName: Cut Grass
-  Description: Cut tall grass into a bundle.
+  DisplayName: Cut
+  Description: Cut tall grass or willow into a bundle.
   Icon: {fileID: 21300000, guid: e55b4e1abe0b40678535cd4e071d6f55, type: 3}
   InputBinding:
     Button: 0

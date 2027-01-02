@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Game.Items.Skills
 {
-    public enum SkillChainNodeKind { ValidTopTarget, WithinDistance, Action, GroundItemTarget, Ignitable, ValidTerrainTarget, ValidCursorTarget, OtherHandItem, ReplaceableWorldItemTarget, TopSurfacePosition, ItemCondition, SelectionKindBranch, WorldItemTarget, StructureTarget, Visible, VisibilityData, DestructionTargetBranch }
+    public enum SkillChainNodeKind { ValidTopTarget, WithinDistance, Action, GroundItemTarget, Ignitable, ValidTerrainTarget, ValidCursorTarget, OtherHandItem, ReplaceableWorldItemTarget, TopSurfacePosition, ItemCondition, SelectionKindBranch, WorldItemTarget, StructureTarget, Visible, VisibilityData, DestructionTargetBranch, PlayerMessage, SiteNeedsMaterial }
 
     [System.Serializable]
     public sealed class WorldItemMatch
@@ -88,7 +88,7 @@ namespace Game.Items.Skills
                     source.Kind != SkillChainNodeKind.Ignitable && !(source.Kind == SkillChainNodeKind.OtherHandItem && source.PositionSource != null)) break;
             }
             return node.Kind == SkillChainNodeKind.OtherHandItem ||
-                (node.Kind == SkillChainNodeKind.Action && (node.Action is ReplaceEquippedItemAction || node.Action is TogglePlacementShapeAction))
+                (node.Kind == SkillChainNodeKind.Action && (node.Action is ReplaceEquippedItemAction || node.Action is TogglePlacementShapeAction || node.Action is ConstructionSiteAction))
                 ? "Item" : "Position";
         }
         public static bool IsVisible(SkillChainNode first, EntityManager manager, Entity player, EquipmentSlot slot, int item)
@@ -124,6 +124,7 @@ namespace Game.Items.Skills
                     (node.Condition == null || !node.Condition.EvaluateTarget(manager, player, slot, item, context.Target, position))) return false;
                 switch (node.Kind)
                 {
+                    case SkillChainNodeKind.SiteNeedsMaterial: return ConstructionSite.TryDeposit(manager, player, slot, item, false);
                     case SkillChainNodeKind.Visible: return true;
                     case SkillChainNodeKind.Action: return false;
                     case SkillChainNodeKind.ItemCondition:
@@ -288,6 +289,9 @@ namespace Game.Items.Skills
                         { failure = node.FailureMessage; return false; }
                         positions[node] = resolvedPosition; targets[node] = resolvedOwner; structureIds[node] = resolvedId;
                         break;
+                    case SkillChainNodeKind.PlayerMessage:
+                        failure = node.FailureMessage;
+                        return false;
                     case SkillChainNodeKind.ItemCondition:
                         if (node.Condition == null) return ConfigurationFailure(node, "Condition asset is not assigned.", out failure);
                         Entity conditionEntity = input != null && targets.TryGetValue(input, out var conditionInputTarget) ? conditionInputTarget : Entity.Null;
@@ -390,6 +394,16 @@ namespace Game.Items.Skills
                         actionStarted = true;
                         if (node.Action == null)
                             return ConfigurationFailure(node, "Action asset is missing. Reimport or reconnect the action asset.", out failure);
+                        if (node.Action is DepositMaterialAction deposit)
+                        {
+                            actions.Add((deposit, default, Entity.Null, 0, node.FailureMessage, null));
+                            break;
+                        }
+                        if (node.Action is ConstructionSiteAction site)
+                        {
+                            actions.Add((site, default, Entity.Null, 0, node.FailureMessage, null));
+                            break;
+                        }
                         if (node.Action is TogglePlacementShapeAction toggle)
                         {
                             if (!toggle.ItemSelectionConnected)
@@ -512,6 +526,10 @@ namespace Game.Items.Skills
                         ? refuel.ExecuteTarget(manager, player, slot, currentItem, step.target, step.position)
                     : step.action is PickUpItemAction picked
                         ? currentItem == 0 && picked.ExecuteTarget(manager, player, slot, step.target, step.position, checkDistance: false)
+                        : step.action is DepositMaterialAction deposit
+                            ? deposit.Deposit(manager, player, slot, currentItem)
+                        : step.action is ConstructionSiteAction site
+                            ? site.TryApply(manager, player, slot, currentItem)
                         : step.action is TogglePlacementShapeAction toggle
                             ? toggle.OpenPicker(manager, player, slot, currentItem)
                         : step.action is ReplaceEquippedItemAction replacement

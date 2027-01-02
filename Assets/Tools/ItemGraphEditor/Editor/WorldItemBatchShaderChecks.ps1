@@ -29,6 +29,7 @@ float4 TransformWorldToHClip(float3 p) {return float4(p,1);}
 '@
 $shader=Get-Content (Join-Path $root 'Shaders/WorldItemSprite.shader') -Raw
 $program=[regex]::Match($shader,'(?s)HLSLPROGRAM(.*?)ENDHLSL').Groups[1].Value
+$program=$program.Replace('#include "TorchFlame.hlsl"',(Get-Content (Join-Path $root 'Shaders/TorchFlame.hlsl') -Raw))
 $program=[regex]::Replace($program,'#include "[^"]+"',$core)
 [ItemBatchShaderCompile]::Compile($program,'Vert','vs_5_0')
 [ItemBatchShaderCompile]::Compile($program,'Frag','ps_5_0')

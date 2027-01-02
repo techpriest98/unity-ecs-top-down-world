@@ -92,7 +92,7 @@ namespace Game.World.Rendering
             if (SystemAPI.TryGetSingleton<Game.World.Time.WorldWind>(out var wind)) renderer.SetWind(wind);
             renderer.SetWorldDelta(SystemAPI.TryGetSingleton<Game.World.Time.WorldTime>(out var clock) ? clock.DeltaSeconds : 0f);
             bool hasFogPlayer = SystemAPI.TryGetSingleton<PlayerWorldPosition>(out var fogPlayer);
-            renderer.SetTerrainReferenceHeight(hasFogPlayer ? fogPlayer.Value.y : 0f, hasFogPlayer);
+            renderer.SetTerrainReferenceHeight(hasFogPlayer ? fogPlayer.Value.y : 0f);
             renderer.SetFogPlayerPosition(hasFogPlayer
                 ? WorldPositionProjectionUtility.Project(fogPlayer.Value, SystemAPI.GetSingleton<ViewDirectionComponent>().Value)
                 : float2.zero, hasFogPlayer);

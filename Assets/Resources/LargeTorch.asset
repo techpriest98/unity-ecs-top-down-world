@@ -15,8 +15,9 @@ MonoBehaviour:
   Id: 13
   DisplayName: Large Torch
   Description: A wooden pole torch that can be planted in the ground and refueled with pine resin.
-  Icon: {fileID: 21300000, guid: d011a10000000000000000000000000b, type: 3}
-  WorldSprite: {fileID: 21300000, guid: d011a10000000000000000000000000c, type: 3}
+  Icon: {fileID: 6125979394486720116, guid: 82a4c50801631b54cac0d7b1ee5f3da5, type: 3}
+  WorldSprite: {fileID: -6645404544316372265, guid: 17f195b94240a194187147913fd3c4fd, type: 3}
+  WorldSpriteScale: 1
   WorldSpriteUpright: 1
   IsStructure: 1
   PreserveWhenDepleted: 1

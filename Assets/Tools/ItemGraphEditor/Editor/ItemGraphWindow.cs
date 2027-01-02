@@ -1501,6 +1501,7 @@ public sealed class ItemGraphWindow : EditorWindow
                 var hand = new SerializedObject(asset.HandCondition);
                 var handFields = new VisualElement();
                 mainContainer.Add(handFields);
+                handFields.Add(new PropertyField(hand.FindProperty("RequireEmptyHand"), "Require empty hand"));
                 handFields.Add(new PropertyField(hand.FindProperty("RequiredItem"), "Other hand item"));
                 handFields.Bind(hand);
             }
@@ -1579,7 +1580,10 @@ public sealed class ItemGraphWindow : EditorWindow
             var serialized = new SerializedObject(asset);
             extensionContainer.Add(new PropertyField(serialized.FindProperty("FailureMessage"), "Failure message"));
             if (asset is OtherHandItemCondition)
+            {
+                extensionContainer.Add(new PropertyField(serialized.FindProperty("RequireEmptyHand"), "Require empty hand"));
                 extensionContainer.Add(new PropertyField(serialized.FindProperty("RequiredItem"), "Other hand item"));
+            }
             if (asset is TreeResinCondition)
                 extensionContainer.Add(new PropertyField(serialized.FindProperty("Action"), "Tree resin action"));
             extensionContainer.Bind(serialized);

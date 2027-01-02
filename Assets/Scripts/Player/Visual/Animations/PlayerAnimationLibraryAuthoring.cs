@@ -145,6 +145,7 @@ namespace Game.Player
                                     PageIndex = packed.PageIndex,
                                     OverrideLightPosition = layers[frame].OverrideLightPosition,
                                     LightPosition = (float3)layers[frame].LightPosition,
+                                    FlameOffset = (float2)layers[frame].FlameOffset,
                                     ZIndex = layers[frame].ZIndex
                                 };
 

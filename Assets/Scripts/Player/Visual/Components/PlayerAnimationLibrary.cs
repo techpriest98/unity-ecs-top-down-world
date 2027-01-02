@@ -29,6 +29,7 @@ namespace Game.Player
     {
         public bool OverrideLightPosition;
         public float3 LightPosition;
+        public float2 FlameOffset;
         public int PageIndex;
 
         public int ZIndex;

@@ -90,6 +90,27 @@ namespace Game.Scenes
             }
         }
 
+        // Intro and gameplay belong to the same session. Direct editor playback
+        // of Intro has no session yet, so bootstrap one in that case.
+        public static AsyncOperation ContinueFromIntro(string sceneName)
+        {
+            if (session == null || !session.IsCreated)
+                return LoadGameScene(sceneName);
+
+            ValidateScene(sceneName);
+            loading = true;
+            try
+            {
+                AsyncOperation operation;
+                using (new EcsWorld.ActiveWorldScope(session))
+                    operation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single)
+                        ?? throw new InvalidOperationException("Scene loading did not start.");
+                operation.completed += _ => loading = false;
+                return operation;
+            }
+            catch { loading = false; throw; }
+        }
+
         public static AsyncOperation LoadMainMenu(string sceneName)
         {
             ValidateScene(sceneName);

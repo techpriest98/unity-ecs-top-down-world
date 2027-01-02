@@ -61,6 +61,8 @@ namespace Game.Player
             var spriteIndexLookup =
                 SystemAPI.GetComponentLookup<PlayerSpriteIndex>();
             var normalUvLookup = SystemAPI.GetComponentLookup<PlayerBodyNormalUv>();
+            var flameLookup = SystemAPI.GetComponentLookup<PlayerHeldFlame>();
+            var collisionLookup = SystemAPI.GetComponentLookup<PlayerCollisionShape>(true);
 
             var transformLookup =
                 SystemAPI.GetComponentLookup<LocalTransform>();
@@ -119,11 +121,14 @@ namespace Game.Player
                         viewDirection);
 
                 ItemHandAnimationData leftHand = default, rightHand = default;
+                ItemInstance leftItem = default, rightItem = default;
                 if (equipmentLookup.HasBuffer(player))
                 {
                     var equipment = equipmentLookup[player];
-                    leftHand = FindHand(ref items, PlayerEquipmentUtility.GetItem(equipment, EquipmentSlot.LeftHand), true);
-                    rightHand = FindHand(ref items, PlayerEquipmentUtility.GetItem(equipment, EquipmentSlot.RightHand), false);
+                    leftItem = PlayerEquipmentUtility.GetInstance(equipment, EquipmentSlot.LeftHand);
+                    rightItem = PlayerEquipmentUtility.GetInstance(equipment, EquipmentSlot.RightHand);
+                    leftHand = FindHand(ref items, leftItem.DefinitionId, true);
+                    rightHand = FindHand(ref items, rightItem.DefinitionId, false);
                 }
 
                 for (int i = 0; i < parts.Length; i++)
@@ -147,6 +152,7 @@ namespace Game.Player
                         };
 
                     float4 normalUv = float4.zero;
+                    float4 flame = float4.zero;
                     if (part.IsVisible)
                     {
                         int clipIndex = FindClip(
@@ -168,12 +174,44 @@ namespace Game.Player
                             frameData =
                                 clip.Frames[
                                     direction * clip.FrameCount + frame];
+                            bool leftTorch = part.Part == CharacterPart.LeftHandIgnitedTorch;
+                            if ((leftTorch || part.Part == CharacterPart.RightHandIgnitedTorch) &&
+                                flameLookup.HasComponent(visualEntity))
+                            {
+                                int plain = FindClip(ref database, leftTorch ? CharacterPart.LeftHandTorch :
+                                    CharacterPart.RightHandTorch, part.AnimationId);
+                                if (plain >= 0)
+                                {
+                                    ref var stick = ref database.Clips[plain];
+                                    if (frame < stick.FrameCount)
+                                    {
+                                        var sprite = stick.Frames[direction * stick.FrameCount + frame];
+                                        if (sprite.PageIndex >= 0)
+                                        {
+                                            float2 anchor = frameData.LightPosition.xy;
+                                            if (!frameData.OverrideLightPosition)
+                                            {
+                                                float height = collisionLookup.HasComponent(player) ? collisionLookup[player].Height : 2f;
+                                                var auto = PlayerHeldLightPositionUtility.SpriteOffset((PlayerSpriteDirection)direction,
+                                                    leftTorch ? EquipmentSlot.LeftHand : EquipmentSlot.RightHand, height);
+                                                anchor = new float2(32, 25) + auto.xy * (98f / math.max(.001f, height));
+                                            }
+                                            flame = new float4(anchor + frameData.FlameOffset, leftTorch ? .17f : .73f,
+                                                (leftTorch ? leftItem : rightItem).DurabilityFraction);
+                                            sprite.ZIndex = frameData.ZIndex;
+                                            frameData = sprite;
+                                        }
+                                    }
+                                }
+                            }
                             normalUv = new float4(frameData.Size, frameData.Offset);
                         }
                     }
 
                     bool visible =
                         part.IsVisible && frameData.PageIndex >= 0;
+                    if (flameLookup.HasComponent(visualEntity))
+                        flameLookup[visualEntity] = new PlayerHeldFlame { Value = visible ? flame : float4.zero };
                     if (normalUvLookup.HasComponent(visualEntity))
                         normalUvLookup[visualEntity] = new PlayerBodyNormalUv { Value = visible ? normalUv : float4.zero };
 

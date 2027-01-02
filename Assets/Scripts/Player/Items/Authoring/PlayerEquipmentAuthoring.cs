@@ -22,6 +22,7 @@ namespace Game.Player
                 AddBuffer<PlayerEquipmentChangeRequest>(player);
                 AddBuffer<PlayerAvailableSkill>(player);
                 AddBuffer<WorldItemThrowRequest>(player);
+                AddBuffer<Game.Items.Skills.ConstructionSite>(player);
 
                 slots.Add(new PlayerEquipmentSlot
                 {

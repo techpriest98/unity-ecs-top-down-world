@@ -105,6 +105,7 @@ public sealed partial class CharacterAnimationWindow : EditorWindow
 
     private void OnDisable()
     {
+        if (flameMaterial) DestroyImmediate(flameMaterial);
         ReleaseNormalPreviewResources();
         EditorApplication.update -= Tick;
         EditorApplication.projectChanged -= RequestRefresh;
@@ -128,6 +129,11 @@ public sealed partial class CharacterAnimationWindow : EditorWindow
         double now = EditorApplication.timeSinceStartup;
         double delta = now - lastUpdate;
         lastUpdate = now;
+        if (previewFlame && now >= nextFlameTick)
+        {
+            nextFlameTick = now + 1.0 / 12;
+            Repaint();
+        }
 
         if (refreshRequired)
             RefreshDatabase();
@@ -428,12 +434,23 @@ public sealed partial class CharacterAnimationWindow : EditorWindow
         Vector3 anchor = entry.OverrideLightPosition ? entry.LightPosition : DefaultLightAnchor(index);
         using (new EditorGUI.DisabledScope(!custom))
             anchor = EditorGUILayout.Vector3Field("Pixel X/Y + depth", anchor);
+        bool torch = IsLitTorch(clip);
+        if (torch)
+            entry.FlameOffset = EditorGUILayout.Vector2Field("Flame offset (px)", entry.FlameOffset);
         if (EditorGUI.EndChangeCheck())
         {
             Undo.RecordObject(clip, "Edit held light anchor");
             entry.OverrideLightPosition = custom;
             entry.LightPosition = anchor;
             entries[f] = entry;
+            EditorUtility.SetDirty(clip);
+            AssetDatabase.SaveAssetIfDirty(clip);
+            Repaint();
+        }
+        if (torch && GUILayout.Button("Copy flame offset to this direction"))
+        {
+            Undo.RecordObject(clip, "Copy flame offset");
+            for (int i = 0; i < entries.Length; i++) entries[i].FlameOffset = entry.FlameOffset;
             EditorUtility.SetDirty(clip);
             AssetDatabase.SaveAssetIfDirty(clip);
             Repaint();
@@ -884,8 +901,45 @@ public sealed partial class CharacterAnimationWindow : EditorWindow
                    DirectionCount * CellHeight;
     }
 
+    private Material flameMaterial;
+    private float previewTorchFuel = 100f;
+    private bool previewFlame;
+    private double nextFlameTick;
+    private static bool IsLitTorch(AnimationDefinition clip) =>
+        clip.Part == CharacterPart.LeftHandIgnitedTorch || clip.Part == CharacterPart.RightHandIgnitedTorch;
+
+    private AnimationDefinition PreviewSprite(AnimationDefinition clip)
+    {
+        if (paintNormals || !IsLitTorch(clip)) return clip;
+        var part = clip.Part == CharacterPart.LeftHandIgnitedTorch ? CharacterPart.LeftHandTorch : CharacterPart.RightHandTorch;
+        return clips.TryGetValue((part, clip.Id), out var plain) && HasValidSheet(plain) ? plain : clip;
+    }
+
+    private void DrawFlame(Rect target, AnimationDefinition clip, int index)
+    {
+        var entries = GetDirectionEntries(clip, direction);
+        int f = GetLayerFrame(clip);
+        if (entries == null || f >= entries.Length) return;
+        previewFlame = true;
+        if (Event.current.type != EventType.Repaint) return;
+        if (!flameMaterial)
+        {
+            var shader = Shader.Find("Hidden/Game/HeldTorchPreview");
+            if (!shader) return;
+            flameMaterial = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+        }
+        var entry = entries[f];
+        Vector2 wick = (Vector2)(entry.OverrideLightPosition ? entry.LightPosition : DefaultLightAnchor(index)) + entry.FlameOffset;
+        float sx = target.width / CellWidth, sy = target.height / CellHeight;
+        var rect = new Rect(target.x + (wick.x - 9) * sx, target.yMax - (wick.y + 16) * sy, 18 * sx, 18 * sy);
+        flameMaterial.SetVector("_ClockSeed", new Vector4((float)EditorApplication.timeSinceStartup,
+            clip.Part == CharacterPart.LeftHandIgnitedTorch ? .17f : .73f, previewTorchFuel * .01f, 0));
+        Graphics.DrawTexture(rect, Texture2D.whiteTexture, flameMaterial);
+    }
+
     private void DrawPreview()
     {
+        if (Event.current.type == EventType.Repaint) previewFlame = false;
         float width = CellWidth * zoom;
         float height = CellHeight * zoom;
 
@@ -941,6 +995,8 @@ public sealed partial class CharacterAnimationWindow : EditorWindow
             if (!visible[index] || !HasValidSheet(definition))
                 continue;
 
+            var original = definition;
+            definition = PreviewSprite(original);
             float frameWidth = 1f / definition.FrameCount;
             float frameHeight = 1f / DirectionCount;
 
@@ -952,6 +1008,7 @@ public sealed partial class CharacterAnimationWindow : EditorWindow
 
             if (!DrawNormalPreviewLayer(target, definition, index))
                 GUI.DrawTextureWithTexCoords(target, definition.SpriteSheet, uv, true);
+            if (definition != original) DrawFlame(target, original, index);
         }
 
         if (showTrimBounds)
@@ -969,6 +1026,7 @@ public sealed partial class CharacterAnimationWindow : EditorWindow
             if (!visible[i] || !HasValidSheet(definition))
                 continue;
 
+            definition = PreviewSprite(definition);
             AnimationDefinition.FrameLayer[] entries =
                 GetDirectionEntries(definition, direction);
 

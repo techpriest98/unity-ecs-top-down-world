@@ -18,6 +18,87 @@ namespace Game.Items
     {
         public const int BranchId = 8, LargeBranchId = 9;
         public const int TallGrassId = 15;
+        public const int GrassBundleId = 16;
+        public static float3 HarvestPosition(int sourceId, int resultId, float3 position)
+        {
+            if (sourceId == TallGrassId && resultId == GrassBundleId)
+                position.xz = math.floor(position.xz) + .5f;
+            return position;
+        }
+        public const int WillowBushId = 19;
+
+        public static float2 RestingRoot(int id, int2 cell, float2 position, uint seed, bool hasSeed)
+        {
+            float2 center = (float2)cell + .5f;
+            if (id != TallGrassId && id != WillowBushId) return center;
+            // Older saves snapped every plant to its cell center.
+            if (!hasSeed || !math.all(position == center)) return position;
+            return id == TallGrassId ? GrassRoot(cell, seed) : WillowRoot(cell, seed);
+        }
+
+        public static bool HasWillow(int2 cell, uint seed, int index, DynamicBuffer<ChunkSurfaceSample> surfaces)
+        {
+            if (GrassRoll(cell, seed ^ 0x57494C4Cu) % 100 >= 36u) return false;
+            int x = index % ChunkSettings.SizeX, z = index / ChunkSettings.SizeX;
+            for (int dz = -1; dz <= 1; dz++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                if ((uint)(x+dx) >= ChunkSettings.SizeX || (uint)(z+dz) >= ChunkSettings.SizeZ) continue;
+                var near = surfaces[index + dx + dz * ChunkSettings.SizeX];
+                int rise = surfaces[index].HeightHalf - near.HeightHalf;
+                if (near.Material == BlockId.RiverWater && rise >= 0 && rise <= 2) return true;
+            }
+            return false;
+        }
+        private static uint GrassRoll(int2 cell, uint seed)
+        {
+            // Mix the coordinate hash before splitting it into independent pixel offsets.
+            unchecked
+            {
+                uint h = math.hash(new uint3((uint)cell.x, (uint)cell.y, seed));
+                h = (h ^ (h >> 16)) * 0x7feb352du;
+                h = (h ^ (h >> 15)) * 0x846ca68bu;
+                return h ^ (h >> 16);
+            }
+        }
+
+        public static float2 GrassRoot(int2 cell, uint seed)
+        {
+            uint h = GrassRoll(cell, seed ^ 0x524F4F54u);
+            float2 offset = new float2(h & 65535u, h >> 16) / 65535f - .5f;
+            return (float2)cell + .5f + offset * .82f;
+        }
+
+        public static float2 WillowRoot(int2 cell, uint seed)
+        {
+            // Independent of the density roll. Keep the root in its harvest cell.
+            uint hash = math.hash(new uint3((uint)cell.x, (uint)cell.y, seed ^ 0x524F4F54u));
+            float2 jitter = new float2(hash & 65535u, hash >> 16) / 65535f - .5f;
+            return (float2)cell + .5f + jitter * .6f;
+        }
+
+        private static float GrassDensity(int2 cell, uint seed)
+        {
+            // World-space meadows, broken edges and small bare gaps within fields.
+            float2 p = (float2)cell + new float2(seed & 1023u, (seed >> 10) & 1023u);
+            float field = noise.snoise(p * .045f) + .32f * noise.snoise(p * .17f)
+                + .13f * noise.snoise(p * .39f);
+            return .84f * math.smoothstep(.14f, .62f, field);
+        }
+
+        public static int GrassVariant(int2 cell, uint seed)
+        {
+            uint h = GrassRoll(cell, seed ^ 0x424C4144u);
+            float growth = GrassDensity(cell, seed) * .65f + (h >> 16) / 65535f * .72f - .18f;
+            return math.clamp((int)(growth * 4f), 0, 3) * 4 + (int)(h & 3u);
+        }
+
+        public static bool HasGrass(int2 cell, uint seed)
+        {
+            float density = GrassDensity(cell, seed);
+            uint hash = GrassRoll(cell, seed ^ 0x47524153u);
+            return (hash & 65535u) < density * 65536f;
+        }
         public static uint Hash(int2 chunk, int treeId, uint seed) =>
             math.hash(new uint4((uint)chunk.x, (uint)chunk.y, (uint)treeId, seed ^ 0x4252414eu));
         public static int SmallCount(uint hash) => 1 + (int)(hash & 1);
@@ -67,6 +148,8 @@ namespace Game.Items
                 if (!warned) Debug.LogWarning("[TreeItems] Branch (8), Large Branch (9) and Tall Grass (15) need definitions and world sprites.");
                 warned = true; return;
             }
+            bool hasWillow = ItemDefinitionReference.TryGet(definitions, TreeItemPlacement.WillowBushId, out var willow)
+                && willow.WorldSprite != null;
             if (!EntityManager.HasBuffer<TreeItemSpawnedChunk>(owner)) EntityManager.AddBuffer<TreeItemSpawnedChunk>(owner);
             if (!restored)
             {
@@ -118,17 +201,19 @@ namespace Game.Items
                     }
                 }
                 // Share the saved population marker so harvesting survives chunk reloads.
-                float2 offset = new float2(seed & 1023u, (seed >> 10) & 1023u);
                 for (int i = 0; i < surfaces.Length; i++)
                 {
                     var surface = surfaces[i];
-                    if (surface.Material != BlockId.Turf) continue;
+                    if (surface.Material != BlockId.Turf && surface.Material != BlockId.PlainsGrass &&
+                        surface.Material != BlockId.DarkForestGrass) continue;
                     int2 cell = coordinate * new int2(ChunkSettings.SizeX, ChunkSettings.SizeZ)
                         + new int2(i % ChunkSettings.SizeX, i / ChunkSettings.SizeX);
-                    uint hash = math.hash(new uint3((uint)cell.x, (uint)cell.y, seed ^ 0x47524153u));
-                    if (hash % 5u >= 2u || occupied.Contains(cell)) continue;
-                    if (noise.snoise((float2)cell * .19f + offset) < .48f) continue;
-                    var position = new float3(cell.x + .5f, surface.HeightHalf * .5f + .08f, cell.y + .5f);
+                    if (occupied.Contains(cell)) continue;
+                    bool growWillow = hasWillow && TreeItemPlacement.HasWillow(cell, seed, i, surfaces);
+                    if (!growWillow && (surface.Material != BlockId.Turf || !TreeItemPlacement.HasGrass(cell, seed))) continue;
+                    var plant = growWillow ? willow : grass;
+                    float2 root = growWillow ? TreeItemPlacement.WillowRoot(cell, seed) : TreeItemPlacement.GrassRoot(cell, seed);
+                    var position = new float3(root.x, surface.HeightHalf * .5f + .08f, root.y);
                     bool blocked = false;
                     if (trees.IsCreated)
                     {
@@ -139,7 +224,7 @@ namespace Game.Items
                     if (blocked) continue;
                     pending.Add(new WorldItem
                     {
-                        Instance = new ItemInstance { DefinitionId = grass.Id, Durability = grass.MaxDurability, MaxDurability = grass.MaxDurability },
+                        Instance = new ItemInstance { DefinitionId = plant.Id, Durability = plant.MaxDurability, MaxDurability = plant.MaxDurability },
                         Position = position, Gravity = 9.81f, CollisionRadius = .08f, Grounded = true
                     });
                 }

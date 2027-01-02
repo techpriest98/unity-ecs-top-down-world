@@ -8,6 +8,8 @@ namespace Game.Items
         public int DefinitionId;
         public float Durability;
         public float MaxDurability;
+        public float DurabilityFraction => MaxDurability > 0f
+            ? Unity.Mathematics.math.saturate(Durability / MaxDurability) : 0f;
         public float DurabilityElapsed;
         public ItemPlacementSelection PlacementSelection;
         public BlockPlacementMode PlacementMode;

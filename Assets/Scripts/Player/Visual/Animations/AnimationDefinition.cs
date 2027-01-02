@@ -36,6 +36,7 @@ namespace Game.Player
             public bool OverrideLightPosition;
             [Tooltip("Emitter X/Y in source-cell pixels from bottom-left; Z in world units toward the camera. Feet baseline is pixel Y=25.")]
             public Vector3 LightPosition;
+            public Vector2 FlameOffset;
 
             [Tooltip(
                 "Trimmed bounds in pixels relative to the bottom-left " +

@@ -32,6 +32,7 @@ namespace Game.Items
         protected override void OnUpdate()
         {
             using var commands = new EntityCommandBuffer(Allocator.Temp);
+            bool hasSeed = SystemAPI.TryGetSingleton<Game.World.Generation.WorldSeedComponent>(out var seed);
             // Buffer change versions include block edits and freshly loaded chunks.
             // No per-item work is performed for unchanged terrain chunks.
             foreach (var (chunk, entity) in SystemAPI.Query<RefRO<ChunkComponent>>()
@@ -83,7 +84,9 @@ namespace Game.Items
                     commands.SetComponent(entity, value);
                     continue;
                 }
-                value.Position = new float3(cell.x + .5f, height + value.CollisionRadius + .0002f, cell.z + .5f);
+                float2 root = TreeItemPlacement.RestingRoot(value.Instance.DefinitionId, cell.xz,
+                    value.Position.xz, seed.Value, hasSeed);
+                value.Position = new float3(root.x, height + value.CollisionRadius + .0002f, root.y);
                 value.Velocity = 0;
                 commands.SetComponent(entity, value);
                 commands.AddComponent<WorldItemSleeping>(entity);

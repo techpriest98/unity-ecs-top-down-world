@@ -23,6 +23,7 @@ namespace Game.Items.Skills
             for (int i = 0; i < Count; i++)
             {
                 var result = source;
+                result.Position = TreeItemPlacement.HarvestPosition(source.Instance.DefinitionId, replacement.Id, source.Position);
                 result.Instance = WorldItemReplacementUtility.Replace(source.Instance, replacement.Id, replacement.MaxDurability);
                 if (math.lengthsq(normal) > 0)
                 {
@@ -68,6 +69,7 @@ namespace Game.Items.Skills
                 pending.Playback(manager);
                 return true;
             }
+            world.Position = TreeItemPlacement.HarvestPosition(world.Instance.DefinitionId, replacement.Id, world.Position);
             world.Instance = WorldItemReplacementUtility.Replace(world.Instance, replacement.Id, replacement.MaxDurability);
             manager.SetComponentData(target, world);
             return true;

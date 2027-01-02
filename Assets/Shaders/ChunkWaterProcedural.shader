@@ -248,7 +248,7 @@ Shader "Game/World/ChunkWaterProcedural"
                 float2 corner = GetQuadCorner(vertexId);
                 float insetHeight = 0.0;
 
-                if (faceIndex == 0 && hasTopInset)
+                if (faceIndex == 0 && hasTopInset && GetBlockId(cell.BlockData) != 5u)
                 {
                     float insetRatio = _WaterTopInsetPixels / (float)TILE_HEIGHT;
 
@@ -377,6 +377,15 @@ Shader "Game/World/ChunkWaterProcedural"
                 atlasPixel.y = (uint)_BlockAtlas_TexelSize.w - 1u - atlasPixel.y;
 
                 float4 color = _BlockAtlas.Load(int3(atlasPixel, 0));
+                // RiverWater has an empty atlas slot until a dedicated tile is painted.
+                if (input.BlockId == 5u && color.a == 0)
+                {
+                    uint2 ocean = UnpackAtlasPosition(_BlockDatabase[4].AtlasPosition);
+                    uint2 pixel = ocean * uint2(ATLAS_GROUP_WIDTH, ATLAS_GROUP_HEIGHT) + groupPixel;
+                    pixel.y = (uint)_BlockAtlas_TexelSize.w - 1u - pixel.y;
+                    color = _BlockAtlas.Load(int3(pixel, 0));
+                    color.rgb *= float3(.78, 1.14, 1.24);
+                }
                 float waterGray = dot(color.rgb, float3(.2126, .7152, .0722));
                 color.rgb = lerp(color.rgb, waterGray.xxx, saturate(_WaterDesaturation));
                 float4 foam = GetShoreFoam(localUv, input.ShoreMask, float2(_CellWidth, input.ShoreQuadHeight),

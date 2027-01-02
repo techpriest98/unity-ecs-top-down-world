@@ -892,39 +892,21 @@ namespace Game.World.Rendering
             if (upperWorld.y != clipFromBlockY)
                 return;
 
+            // The solid immediately above the cut owns the cap, even over air or water.
+            CellContents contents = blockAccessor.GetContentsOrAir(chunkCoordinate, upperWorld.x, upperWorld.y, upperWorld.z);
             if (clipHeight > clipFromBlockY)
             {
-                CellContents contents = blockAccessor.GetContentsOrAir(chunkCoordinate, upperWorld.x, upperWorld.y, upperWorld.z);
-                // A real lower-half surface is already emitted. Only cap a solid
-                // volume crossing the half-height cut plane.
-                if (!IsOpaque(contents.Lower.Id) || !IsOpaque(contents.Upper.Id) || projectionY == 0 ||
+                if (!IsOpaque(contents.Upper.Id) || projectionY == 0 ||
                     upperWorld.y + 1 >= ChunkSettings.SizeY ||
                     !ShouldClipOpaqueFace(true, playerPosition, GetGlobalPosition(chunkCoordinate, upperWorld, .75f),
                         upperWorld.y, direction, chunkCoordinate, projectionX, projectionY - 1)) return;
-                writer.TryAddCutTop(new BlockData(contents.Lower.Id, contents.Lower.Durability, BlockShape.LowerHalf),
+                var cap = IsOpaque(contents.Lower.Id) ? contents.Lower : contents.Upper;
+                writer.TryAddCutTop(new BlockData(cap.Id, cap.Durability, BlockShape.LowerHalf),
                     (ushort)ChunkUtility.ToIndex(upperWorld + new int3(0, 1, 0)), projectionX, (ushort)(projectionY - 1));
                 return;
             }
 
-            int3 belowWorld = upperWorld + new int3(0, -1, 0);
-
-            if (!ChunkUtility.IsInside(
-                    belowWorld.x,
-                    belowWorld.y,
-                    belowWorld.z))
-            {
-                return;
-            }
-
-            BlockData belowBlock = blockAccessor.GetBlockOrAir(
-                chunkCoordinate,
-                belowWorld.x,
-                belowWorld.y,
-                belowWorld.z);
-
-            if (!IsOpaque(belowBlock.BlockId))
-                return;
-            if (belowBlock.Shape == BlockShape.LowerHalf) return; // Real half-height Top was emitted separately.
+            if (!IsOpaque(contents.Lower.Id)) return;
 
             float3 upperFacePosition = GetGlobalPosition(
                 chunkCoordinate,
@@ -941,8 +923,10 @@ namespace Game.World.Rendering
                 return;
             }
 
+            var below = blockAccessor.GetContentsOrAir(chunkCoordinate, upperWorld.x, upperWorld.y - 1, upperWorld.z).Upper;
+            var material = IsOpaque(below.Id) ? below : contents.Lower;
             writer.TryAddCutTop(
-                belowBlock,
+                new BlockData(material.Id, material.Durability),
                 sourceCellIndex,
                 projectionX,
                 projectionY);

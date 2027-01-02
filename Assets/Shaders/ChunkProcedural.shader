@@ -103,8 +103,6 @@ Shader "Game/World/ChunkProcedural"
 
             TEXTURE2D(_BlockNormalAtlas);
             float _LocalNormalStrength;
-            float4 _TerrainHeightParams; // reference height, strength, start, span
-            float4 _TerrainHeightTint;   // linear colour, desaturation
             #include "DetailedLocalLighting.hlsl"
             float _GpuSunEnabled;
             float4 _GpuSunFeet, _GpuSunProjection, _GpuSunBasis, _GpuSunOrigin, _GpuSunDirection;
@@ -334,7 +332,6 @@ Shader "Game/World/ChunkProcedural"
                 float2 ProjectionPosition : TEXCOORD9;
                 nointerpolation uint ShoreMask : TEXCOORD10;
                 nointerpolation uint LocalLightDirection : TEXCOORD11;
-                nointerpolation float HeightGrade : TEXCOORD12;
                 float ShadowReceiverHeight : TEXCOORD13;
                 float4 LocalVisibility0 : TEXCOORD14;
                 float4 LocalVisibility1 : TEXCOORD15;
@@ -423,9 +420,6 @@ nointerpolation uint IsCutSurface : TEXCOORD8;
                     }
                 }
                 #endif
-                float grade = saturate((faceHeight - _TerrainHeightParams.x - _TerrainHeightParams.z) /
-                    max(.01, _TerrainHeightParams.w));
-                output.HeightGrade = grade * grade * (3.0 - 2.0 * grade) * saturate(_TerrainHeightParams.y);
 
                 output.NeighborMask = GetNeighborMask(cell.FaceData);
                 output.FootBlockId = output.FaceIndex == 0u ? cell.BlockData >> 24 : GetFootBlockId(cell.FaceData);
@@ -781,12 +775,6 @@ nointerpolation uint IsCutSurface : TEXCOORD8;
                     localLight +
                     directLight);
 
-                // Grade already-lit colour; never brighten black caves/cut caps.
-                float luminance = dot(color.rgb, float3(.2126, .7152, .0722));
-                float tintLuminance = max(.001, dot(_TerrainHeightTint.rgb, float3(.2126, .7152, .0722)));
-                float3 graded = lerp(color.rgb, luminance.xxx, saturate(_TerrainHeightTint.a)) *
-                    (_TerrainHeightTint.rgb / tintLuminance);
-                color.rgb = lerp(color.rgb, graded, input.HeightGrade * saturate(skyVisibility));
                 color.a = 1.0;
                 color.rgb = ApplyChunkBorders(color.rgb,input.ChunkBorderUv,input.FaceIndex);
 

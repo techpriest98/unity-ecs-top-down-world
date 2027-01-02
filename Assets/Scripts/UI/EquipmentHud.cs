@@ -111,27 +111,7 @@ namespace Game.UI
                 frame.sizeDelta = ((RectTransform)original.transform).rect.size;
                 frame.anchoredPosition = new Vector2(hand.anchorMin.x * panel.rect.width + hand.anchoredPosition.x + hand.rect.center.x,
                     panelBorderPadding.y + selectedBlockGap);
-                // Slots inherit their backing from the panel; this preview sits
-                // outside it, so give it the same backing beneath its slot border.
-                var panelBackground = panel.GetComponent<Image>();
-                var background = frame.gameObject.AddComponent<Image>();
-                background.sprite = panelBackground.sprite;
-                background.type = panelBackground.type;
-                background.color = panelBackground.color;
-                background.pixelsPerUnitMultiplier = panelBackground.pixelsPerUnitMultiplier;
-                background.raycastTarget = false;
-                var borderRect = new GameObject("Slot border", typeof(RectTransform)).GetComponent<RectTransform>();
-                borderRect.SetParent(frame, false);
-                borderRect.anchorMin = Vector2.zero;
-                borderRect.anchorMax = Vector2.one;
-                borderRect.offsetMin = borderRect.offsetMax = Vector2.zero;
-                var border = borderRect.gameObject.AddComponent<Image>();
-                border.sprite = original.sprite;
-                border.type = original.type;
-                border.pixelsPerUnitMultiplier = original.pixelsPerUnitMultiplier;
-                border.color = original.color;
-                border.fillCenter = original.fillCenter;
-                border.raycastTarget = false;
+                AddSlotFrame(frame, panel.GetComponent<Image>(), original);
                 var picture = new GameObject("Block icon", typeof(RectTransform)).GetComponent<RectTransform>();
                 picture.SetParent(frame, false);
                 picture.anchorMin = picture.anchorMax = new Vector2(0.5f, 0.5f);
@@ -217,6 +197,115 @@ namespace Game.UI
         private readonly ItemSkillDefinition[] skillItems = new ItemSkillDefinition[5];
         private readonly TMP_Text[] skillKeys = new TMP_Text[5];
         private readonly EquipmentSlot[] skillSources = new EquipmentSlot[5];
+        private static void AddSlotFrame(RectTransform frame, Image panelBackground, Image original)
+        {
+            var background = frame.gameObject.AddComponent<Image>();
+            background.sprite = panelBackground.sprite;
+            background.type = panelBackground.type;
+            background.color = panelBackground.color;
+            background.pixelsPerUnitMultiplier = panelBackground.pixelsPerUnitMultiplier;
+            background.raycastTarget = false;
+            var borderRect = new GameObject("Slot border", typeof(RectTransform)).GetComponent<RectTransform>();
+            borderRect.SetParent(frame, false);
+            borderRect.anchorMin = Vector2.zero;
+            borderRect.anchorMax = Vector2.one;
+            borderRect.offsetMin = borderRect.offsetMax = Vector2.zero;
+            var border = borderRect.gameObject.AddComponent<Image>();
+            border.sprite = original.sprite;
+            border.type = original.type;
+            border.pixelsPerUnitMultiplier = original.pixelsPerUnitMultiplier;
+            border.color = original.color;
+            border.fillCenter = original.fillCenter;
+            border.raycastTarget = false;
+        }
+
+        private RectTransform sitePanel;
+        private TMP_Text siteTitle;
+        private readonly Image[] siteIcons = new Image[ConstructionSite.TorchIngredients.Length];
+        private readonly TMP_Text[] siteNames = new TMP_Text[ConstructionSite.TorchIngredients.Length];
+        private readonly TMP_Text[] siteCounts = new TMP_Text[ConstructionSite.TorchIngredients.Length];
+
+        public void UpdateSitePanel(Unity.Entities.EntityManager manager, Unity.Entities.Entity player,
+            Unity.Entities.DynamicBuffer<ItemDefinitionReference> library)
+        {
+            var mouse = Mouse.current;
+            var camera = GetComponentInParent<Canvas>().worldCamera;
+            int index = mouse == null || IsBlockPickerOpen ||
+                (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
+                ? -1 : ConstructionSite.FindHovered(manager, player);
+            if (index < 0)
+            {
+                if (sitePanel != null) sitePanel.gameObject.SetActive(false);
+                return;
+            }
+            var site = manager.GetBuffer<ConstructionSite>(player, true)[index];
+            if (!ItemDefinitionReference.TryGet(library, site.BlueprintId, out var structure)) return;
+            if (sitePanel == null)
+            {
+                sitePanel = PickerRect("Construction site", transform);
+                sitePanel.pivot = new Vector2(.5f, 0);
+                sitePanel.anchorMin = sitePanel.anchorMax = new Vector2(.5f, .5f);
+                var handIcon = icons[0].rectTransform;
+                var handSlot = (RectTransform)handIcon.parent;
+                Vector2 slotSize = handSlot.rect.size;
+                Vector2 iconSize = handIcon.rect.size;
+                float rowHeight = slotSize.y + 8;
+                float panelWidth = slotSize.x + 300;
+                sitePanel.sizeDelta = new Vector2(panelWidth, 64 + rowHeight * siteIcons.Length);
+                var background = sitePanel.gameObject.AddComponent<Image>();
+                background.sprite = panelBorder.parent.GetComponent<Image>().sprite;
+                background.raycastTarget = false;
+                var border = Instantiate(panelBorder.GetComponent<Image>(), sitePanel, false);
+                border.rectTransform.anchorMin = Vector2.zero;
+                border.rectTransform.anchorMax = Vector2.one;
+                border.rectTransform.offsetMin = -panelBorderPadding;
+                border.rectTransform.offsetMax = panelBorderPadding;
+                border.raycastTarget = false;
+                var group = sitePanel.gameObject.AddComponent<CanvasGroup>();
+                group.blocksRaycasts = false;
+                siteTitle = PickerText("Structure", sitePanel, 26);
+                SetTextRect(siteTitle, panelWidth - 32, 36, 10);
+                for (int i = 0; i < siteIcons.Length; i++)
+                {
+                    float top = 52 + rowHeight * i;
+                    var slot = PickerRect("Material slot", sitePanel);
+                    slot.anchorMin = slot.anchorMax = slot.pivot = new Vector2(0, 1);
+                    slot.anchoredPosition = new Vector2(12, -top);
+                    slot.sizeDelta = slotSize;
+                    AddSlotFrame(slot, handSlot.parent.GetComponent<Image>(), icons[2].transform.parent.GetComponent<Image>());
+                    var picture = PickerRect("Icon", slot);
+                    picture.sizeDelta = iconSize;
+                    siteIcons[i] = picture.gameObject.AddComponent<Image>();
+                    siteIcons[i].preserveAspect = true;
+                    siteNames[i] = PickerText("Material", sitePanel, 21);
+                    SetTextRect(siteNames[i], 190, slotSize.y, top);
+                    siteNames[i].rectTransform.anchoredPosition += new Vector2(24 + slotSize.x + 95 - panelWidth * .5f, 0);
+                    siteNames[i].alignment = TextAlignmentOptions.MidlineLeft;
+                    siteCounts[i] = PickerText("Count", sitePanel, 21);
+                    SetTextRect(siteCounts[i], 66, slotSize.y, top);
+                    siteCounts[i].rectTransform.anchoredPosition += new Vector2(panelWidth * .5f - 48, 0);
+                }
+            }
+            sitePanel.gameObject.SetActive(true);
+            siteTitle.text = structure.DisplayName;
+            for (int i = 0; i < siteIcons.Length; i++)
+            {
+                if (!ItemDefinitionReference.TryGet(library, ConstructionSite.TorchIngredients[i], out var material)) continue;
+                siteIcons[i].sprite = material.Icon;
+                siteNames[i].text = material.DisplayName;
+                siteCounts[i].text = site.Delivered(i) ? "1 / 1" : "0 / 1";
+            }
+            var root = (RectTransform)transform;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, mouse.position.ReadValue(), camera, out var pos);
+            pos -= root.rect.center;
+            float xMax = Mathf.Max(0, (root.rect.width - sitePanel.rect.width) * .5f - 12);
+            float yMax = root.rect.height * .5f - sitePanel.rect.height - 12;
+            float y = pos.y + 20;
+            if (y > yMax) y = pos.y - sitePanel.rect.height - 20;
+            sitePanel.anchoredPosition = new Vector2(Mathf.Clamp(pos.x, -xMax, xMax),
+                Mathf.Max(-root.rect.height * .5f + 12, y));
+        }
+
         private RectTransform tooltip;
         private TMP_Text tooltipTitle;
         private TMP_Text tooltipDescription;
@@ -405,6 +494,7 @@ namespace Game.UI
         private Unity.Entities.Entity pickerPlayer;
         private EquipmentSlot pickerSlot;
         private int pickerItem;
+        private ItemDefinition[] pickerBlueprints;
         private enum RubedoTab { Blocks, Structures, Items }
         [Header("Rubedo Tabs")]
         [SerializeField] private Button rubedoPrimaryButton;
@@ -422,9 +512,9 @@ namespace Game.UI
         private bool pickerSimulationWasEnabled;
 
         public static bool OpenBlockPicker(Unity.Entities.EntityManager manager,
-            Unity.Entities.Entity player, EquipmentSlot slot, int item)
+            Unity.Entities.Entity player, EquipmentSlot slot, int item, ItemDefinition[] blueprints = null)
         {
-            if (IsBlockPickerOpen || ChunkProceduralRenderer.Instance?.AvailableBlocks == null) return false;
+            if (IsBlockPickerOpen || (!(blueprints is { Length: > 0 }) && ChunkProceduralRenderer.Instance?.AvailableBlocks == null)) return false;
             var hud = Object.FindAnyObjectByType<EquipmentHud>();
             if (hud == null) return false;
             if (hud.rubedoPrimaryButton == null || hud.rubedoSecondaryButton == null)
@@ -438,6 +528,7 @@ namespace Game.UI
             hud.pickerPlayer = player;
             hud.pickerSlot = slot;
             hud.pickerItem = item;
+            hud.pickerBlueprints = blueprints is { Length: > 0 } ? blueprints : null;
             hud.pickerSimulation = simulation;
             hud.pickerSimulationWasEnabled = simulation.Enabled;
             pickerOwner = hud;
@@ -478,7 +569,7 @@ namespace Game.UI
                 return;
             }
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.tabKey.wasPressedThisFrame)
+            if (pickerBlueprints == null && keyboard != null && keyboard.tabKey.wasPressedThisFrame)
             {
                 ShowRubedoTab(NextRubedoTab(pickerActiveTab, keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed));
                 pickerPrimaryTabs[(int)pickerActiveTab].Select();
@@ -554,7 +645,7 @@ namespace Game.UI
             border.sprite = originalBorder.sprite; border.type = originalBorder.type;
             border.color = originalBorder.color; border.pixelsPerUnitMultiplier = originalBorder.pixelsPerUnitMultiplier;
             border.raycastTarget = false;
-            var title = PickerText("Rubedo", panel, 30f);
+            var title = PickerText(pickerBlueprints == null ? "Rubedo" : "Choose Blueprint", panel, 30f);
             title.rectTransform.anchorMin = title.rectTransform.anchorMax = new Vector2(.5f, 1f);
             title.rectTransform.sizeDelta = new Vector2(600f, 42f);
             title.rectTransform.anchoredPosition = new Vector2(0f, -30f);
@@ -592,7 +683,7 @@ namespace Game.UI
             separatorImage.sprite = blockPickerSeparator;
             separatorImage.raycastTarget = false;
 
-            for (int tabIndex = 0; tabIndex < 3; tabIndex++)
+            for (int tabIndex = 0; pickerBlueprints == null && tabIndex < 3; tabIndex++)
             {
                 var tab = (RubedoTab)tabIndex;
                 var rect = PickerRect(tab.ToString(), panel);
@@ -627,7 +718,19 @@ namespace Game.UI
             scroll.viewport = viewport; scroll.content = content;
             pickerContent = content; pickerScroll = scroll;
             var selection = PlayerEquipmentUtility.GetInstance(pickerWorld.EntityManager.GetBuffer<PlayerEquipmentSlot>(pickerPlayer, true), pickerSlot).PlacementSelection;
-            ShowRubedoTab(selection.Kind == PlacementSelectionKind.Item ? RubedoTab.Items :
+            if (pickerBlueprints != null)
+            {
+                pickerHint.text = "Choose a blueprint   •   Esc: close";
+                foreach (var blueprint in pickerBlueprints)
+                {
+                    if (blueprint == null) continue;
+                    var sprite = blueprint.Icon != null ? blueprint.Icon : blueprint.WorldSprite;
+                    if (sprite == null) continue;
+                    AddPlacementChoice(content, blueprint.DisplayName, sprite.texture, SpriteUv(sprite),
+                        new ItemPlacementSelection { Kind = PlacementSelectionKind.Structure, Id = blueprint.Id });
+                }
+            }
+            else ShowRubedoTab(selection.Kind == PlacementSelectionKind.Item ? RubedoTab.Items :
                 selection.Kind == PlacementSelectionKind.Structure ? RubedoTab.Structures : RubedoTab.Blocks);
             blockPicker.SetAsLastSibling();
         }

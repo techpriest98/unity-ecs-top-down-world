@@ -26,4 +26,4 @@ MonoBehaviour:
   Action: {fileID: 0}
   HandCondition: {fileID: 0}
   Condition: {fileID: 0}
-  FailureMessage: Select tall grass.
+  FailureMessage: Select tall grass or a willow bush.

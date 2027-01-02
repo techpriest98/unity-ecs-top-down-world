@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   Id: 16
   DisplayName: Grass Bundle
-  Description: Wrap around a resin-coated stick to make a torch.
+  Description: Wrap a resin-coated stick or twist two bundles into rope.
   Icon: {fileID: 21300000, guid: e55b4e1abe0b40678535cd4e071d6f55, type: 3}
   WorldSprite: {fileID: 21300000, guid: 6e7a24c91df448d3bf4c25143a2a2fd0, type: 3}
   WorldSpriteUpright: 0
@@ -26,4 +26,6 @@ MonoBehaviour:
   Animation: {fileID: 11400000, guid: dfdf829c7f83420ba75b56799c85538f, type: 2}
   OnCollision: {fileID: 0}
   Skills:
+  - {fileID: 11400000, guid: 9eb6c2ec931541b18a98c7b8c480c97b, type: 2}
+  - {fileID: 11400000, guid: a130fb8d37334a65b91f18d291ed2c41, type: 2}
   - {fileID: 11400000, guid: 7dc7a1efda854d5290b14046cb14914a, type: 2}

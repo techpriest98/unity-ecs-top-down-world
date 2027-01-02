@@ -39,6 +39,7 @@ namespace Game.Player
                 });
 
                 AddComponent(entity, new PlayerBodyNormalUv());
+                AddComponent(entity, new PlayerHeldFlame());
                 AddComponent(entity, new PlayerSpriteLightingDepth());
 
                 AddComponent(entity, new PlayerSpriteIndex

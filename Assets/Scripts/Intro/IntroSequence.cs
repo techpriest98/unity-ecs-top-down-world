@@ -142,7 +142,7 @@ namespace Game.Intro
                 frame.Root.SetActive(false);
             }
 
-            SceneLoader.LoadScene(worldSceneName);
+            GameSessionWorld.ContinueFromIntro(worldSceneName);
             onFinished?.Invoke();
         }
 

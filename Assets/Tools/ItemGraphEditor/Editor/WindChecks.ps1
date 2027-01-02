@@ -2,7 +2,9 @@
 # This does not validate Unity scheduling or GPU rendering.
 $ErrorActionPreference = 'Stop'
 $windAssets = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
-$windMath = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Managed/UnityEngine/UnityEngine.MathematicsModule.dll'
+$version = ((Get-Content (Join-Path $windAssets '../ProjectSettings/ProjectVersion.txt') |
+    Select-String '^m_EditorVersion: ').Line -replace '^m_EditorVersion: ', '').Trim()
+$windMath = "C:/Program Files/Unity/Hub/Editor/$version/Editor/Data/Managed/UnityEngine/UnityEngine.MathematicsModule.dll"
 Add-Type -Path $windMath
 $windReferences = @((Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll').FullName) + $windMath
 $windText = Get-Content -LiteralPath (Join-Path $windAssets 'Scripts/World/Time/WorldTimeSystem.cs') -Raw

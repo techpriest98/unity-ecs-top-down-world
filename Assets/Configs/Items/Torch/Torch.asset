@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: 1
   DisplayName: Torch
   Description: The stick wrapped in cloth soaked in pine resin
-  Icon: {fileID: 3305191282884748519, guid: 212c4fb81804b5e468a82cbfc4e61351, type: 3}
+  Icon: {fileID: 7509860518518112746, guid: c8efbf867c440ec4aa9cb69393e8395e, type: 3}
   WorldSprite: {fileID: -5983094515489727769, guid: a262ae1dd34bd42429d17bc510e83124, type: 3}
   MaxDurability: 100
   DurabilityDecay: {fileID: 0}

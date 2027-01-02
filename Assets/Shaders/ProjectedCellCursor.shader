@@ -21,6 +21,9 @@ Shader "Game/World/ProjectedCellCursor"
             #pragma target 4.5
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "ProjectedCellPacking.hlsl"
+            TEXTURE2D(_SiteTexture);
+            SAMPLER(sampler_SiteTexture);
+            float4 _SiteUV;
             float4 _CursorRect;
             float4 _CursorSurface;
             float4 _CursorColor;
@@ -51,6 +54,12 @@ Shader "Game/World/ProjectedCellCursor"
             }
             float4 Frag(Varyings input) : SV_Target
             {
+                if (_CursorObjectMode > 1.5)
+                {
+                    float4 texel = SAMPLE_TEXTURE2D(_SiteTexture, sampler_SiteTexture, _SiteUV.xy + input.uv * _SiteUV.zw);
+                    float shade = saturate(dot(texel.rgb, float3(.3,.6,.1)) * 3);
+                    return float4(lerp(float3(.04,.42,.88), float3(.65,.98,1), shade), texel.a * .65);
+                }
                 // Nine-slice equivalent: measure from each edge in projected
                 // world units, not a percentage of this object's width/height.
                 float2 size = max(abs(_CursorRect.zw), float2(.0001, .0001));

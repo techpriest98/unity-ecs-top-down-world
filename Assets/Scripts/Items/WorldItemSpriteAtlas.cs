@@ -13,6 +13,7 @@ namespace Game.Items
         private const int Padding = 2;
         private readonly Dictionary<Sprite, Vector4> coordinates = new();
         private readonly Dictionary<int, Sprite> itemSprites = new();
+        private readonly Dictionary<int, float> spriteScales = new();
         private readonly HashSet<int> uprightItems = new();
         private readonly List<Sprite> sprites = new();
         private readonly HashSet<Sprite> seen = new();
@@ -24,6 +25,7 @@ namespace Game.Items
 
         public bool TryGet(Sprite sprite, out Vector4 uv) => coordinates.TryGetValue(sprite, out uv);
         public bool TryGetSprite(int itemId, out Sprite sprite) => itemSprites.TryGetValue(itemId, out sprite);
+        public float GetScale(int id) => spriteScales.TryGetValue(id, out var scale) ? scale : 1f;
         public bool IsUpright(int itemId) => uprightItems.Contains(itemId);
 
         public void Ensure(DynamicBuffer<ItemDefinitionReference> definitions, WorldItemAtlas saved = null)
@@ -40,6 +42,7 @@ namespace Game.Items
                     var definition = reference.Definition.Value;
                     var sprite = definition != null ? definition.WorldSprite : null;
                     next = next * 31 + reference.Id;
+                    next = next * 31 + (definition != null ? definition.WorldSpriteScale.GetHashCode() : 0);
                     next = next * 31 + (definition != null && definition.WorldSpriteUpright ? 1 : 0);
                     if (sprite == null) continue;
                     next = next * 31 + sprite.GetEntityId().GetHashCode();
@@ -53,12 +56,13 @@ namespace Game.Items
             }
             ReleaseTexture();
             itemSprites.Clear();
-            uprightItems.Clear();
+            uprightItems.Clear(); spriteScales.Clear();
             foreach (var reference in definitions)
             {
                 var definition = reference.Definition.Value;
                 if (definition != null && definition.WorldSprite != null)
                     itemSprites.TryAdd(reference.Id, definition.WorldSprite);
+                if (definition != null && definition.WorldSpriteScale != 1f) spriteScales[reference.Id] = definition.WorldSpriteScale;
                 if (definition != null && definition.WorldSpriteUpright) uprightItems.Add(reference.Id);
             }
             if (sprites.Count == 0) return;
@@ -188,7 +192,7 @@ namespace Game.Items
 
         public void Dispose()
         {
-            ReleaseTexture(); itemSprites.Clear(); uprightItems.Clear(); sprites.Clear(); seen.Clear(); initialized = false;
+            ReleaseTexture(); itemSprites.Clear(); uprightItems.Clear(); spriteScales.Clear(); sprites.Clear(); seen.Clear(); initialized = false;
         }
     }
 }

@@ -27,8 +27,10 @@ if($rendererText -notmatch ('new ShaderTagId\("'+[regex]::Escape($pass)+'"\)')){
 }
 "PASS player LightMode '$pass' accepted by installed active Renderer2D."
 $program=[regex]::Match($shader,'(?s)HLSLPROGRAM(.*?)ENDHLSL').Groups[1].Value
+$program=$program.Replace('#include "TorchFlame.hlsl"',(Get-Content (Join-Path $root 'Shaders/TorchFlame.hlsl') -Raw))
 $program=[regex]::Replace($program,'(?m)^\s*#include[^\r\n]*','')
 $adapter=@'
+float4 _Time;
 #define TEXTURE2D(n) Texture2D<float4> n
 #define TEXTURE2D_ARRAY(n) Texture2DArray<float4> n
 #define SAMPLE_TEXTURE2D(t,s,u) t.Sample(s,u)
@@ -44,13 +46,16 @@ $adapter=@'
 #define UNITY_DOTS_INSTANCING_END(n)
 #define UNITY_DOTS_INSTANCED_PROP(t,n)
 #define UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(t,n) n
-float4 TransformObjectToHClip(float3 p){return float4(p,1);}
+float3 TransformObjectToWorld(float3 p){return p;}
+float4 TransformWorldToHClip(float3 p){return float4(p,1);}
 '@
 foreach($variant in @('',"#define UNITY_DOTS_INSTANCING_ENABLED 1`n")){
  [ItemBatchShaderCompile]::Compile(($variant+$adapter+$program),'Vert','vs_5_0')
  [ItemBatchShaderCompile]::Compile(($variant+$adapter+$program),'Frag','ps_5_0')
 }
-Add-Type -Path 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Managed/UnityEngine/UnityEngine.MathematicsModule.dll'
+$version=((Get-Content (Join-Path $root '../ProjectSettings/ProjectVersion.txt') | Select-String '^m_EditorVersion: ').Line -replace '^m_EditorVersion: ', '').Trim()
+$mathPath="C:/Program Files/Unity/Hub/Editor/$version/Editor/Data/Managed/UnityEngine/UnityEngine.MathematicsModule.dll"
+Add-Type -Path $mathPath
 $files=@('Scripts/Player/Visual/Components/PlayerNormalTest.cs','Scripts/World/Rendering/ViewDirection.cs','Scripts/World/Rendering/ViewDirectionUtility.cs',
  'Scripts/Player/Lighting/PlayerHeldLightPositionUtility.cs','Scripts/Player/Visual/PlayerSpriteDirectionUtility.cs','Scripts/Player/Visual/Components/PlayerFacing.cs','Scripts/Items/Configs/EquipmentSlot.cs')
 $usings=@();$bodies=foreach($f in $files){$s=Get-Content (Join-Path $root $f) -Raw;$usings += [regex]::Matches($s,'(?m)^using [^;]+;')|ForEach-Object{$_.Value};[regex]::Replace($s,'(?m)^using [^;]+;\r?\n','')}
@@ -133,7 +138,7 @@ public static class PlayerNormalChecks {
  }
 }
 '@
-$refs=@((Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll').FullName)+'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Managed/UnityEngine/UnityEngine.MathematicsModule.dll'
+$refs=@((Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll').FullName)+$mathPath
 $pointFunction=[regex]::Match($shader,'(?s)float3 EvaluatePointLight\([^}]+\}').Value
 if(-not $pointFunction){throw 'Point light function not found'}
 $pointFunction=$pointFunction.Replace('float3 EvaluatePointLight','static float3 EvaluatePointLight')

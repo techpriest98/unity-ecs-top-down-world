@@ -173,10 +173,8 @@ function Assert-Recipe($source,$skill,$ingredient,$result) {
         $action -notmatch "replacementItem: .*guid: $(Get-AssetGuid $result)") { throw "Invalid recipe $skill" }
 }
 Assert-Recipe Resources/Stick CoatStick Resources/PineResin Resources/ResinatedStick
-Assert-Recipe Resources/LargeStick CoatLargeStick Resources/PineResin Resources/ResinatedLargeStick
 Assert-Recipe Resources/ResinatedStick CraftTorch Resources/GrassBundle Configs/Items/Torch/Torch
-Assert-Recipe Resources/ResinatedLargeStick CraftLargeTorch Resources/GrassBundle Resources/LargeTorch
-Write-Output 'PASS both two-stage torch recipes and visibility.'
+Write-Output 'PASS two-stage hand torch recipe and visibility.'
 foreach ($skillPath in @('Configs/Items/Flint/Ignite.asset','Configs/Items/Flint/Skills/CutBark.asset','Configs/Items/Flint/Skills/CraftStick.asset')) {
     if ((Get-Content (Join-Path $root $skillPath) -Raw) -notmatch '(?m)^  DurabilityCost: 20$') { throw "Wrong Flint Shard cost: $skillPath" }
 }

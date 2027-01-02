@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b99e4abb27354441ca65f2405f2ef8e4, type: 3}
+  m_Name: CancelPlan
+  m_EditorClassIdentifier:
+  Id: 28
+  DisplayName: Clear Site
+  Description: Remove the construction site markings under the cursor.
+  Icon: {fileID: 0}
+  InputBinding:
+    Button: 2
+    Key: 0
+  UseChain: 1
+  FirstNode: {fileID: 11400000, guid: 2eaeb8ae4e8b43a5b1af73117ff4238e, type: 2}
+  VisibilityNode: {fileID: 0}
+  Conditions: []
+  Actions: []

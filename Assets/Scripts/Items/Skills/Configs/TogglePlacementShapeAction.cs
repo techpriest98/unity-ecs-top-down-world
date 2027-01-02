@@ -7,6 +7,7 @@ namespace Game.Items.Skills
     [CreateAssetMenu(menuName = "Game/Items/Skills/Actions/Select Block")]
     public sealed class TogglePlacementShapeAction : ItemSkillAction
     {
+        public ItemDefinition[] Blueprints;
         public bool ShapeStateConnected = true;
         public bool ItemSelectionConnected = true;
         [HideInInspector] public bool SelectionKindConnected = true;
@@ -17,7 +18,7 @@ namespace Game.Items.Skills
         public bool OpenPicker(EntityManager manager, Entity player, EquipmentSlot slot, int item)
         {
             if (!IsAvailable(manager, player, slot, item)) return false;
-            return Game.UI.EquipmentHud.OpenBlockPicker(manager, player, slot, item);
+            return Game.UI.EquipmentHud.OpenBlockPicker(manager, player, slot, item, Blueprints);
         }
 
         public override void Execute(EntityManager manager, Entity player, EquipmentSlot sourceSlot, int sourceItem) =>

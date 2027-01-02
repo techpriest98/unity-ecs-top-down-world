@@ -18,6 +18,7 @@ MonoBehaviour:
   Icon: {fileID: 21300000, guid: c3395d7e0dbe48109e4c8787229dd68d, type: 3}
   WorldSprite: {fileID: 21300000, guid: c3395d7e0dbe48109e4c8787229dd68d, type: 3}
   WorldSpriteUpright: 1
+  IsStructure: 1
   MaxDurability: 100
   DurabilityDecay: {fileID: 0}
   AllowedSlots: 0

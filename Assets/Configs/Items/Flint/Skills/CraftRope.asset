@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b99e4abb27354441ca65f2405f2ef8e4, type: 3}
+  m_Name: CraftRope
+  m_EditorClassIdentifier:
+  Id: 26
+  DisplayName: Craft Rope
+  Description: Twist two grass bundles into a rope.
+  Icon: {fileID: 21300000, guid: 6b74824eb7bc4d26823ec2a0692b08f6, type: 3}
+  InputBinding:
+    Button: 1
+    Key: 17
+  UseChain: 1
+  FirstNode: {fileID: 11400000, guid: 5b1079e40e2c44fe9f2e26971570fed3, type: 2}
+  VisibilityNode: {fileID: 11400000, guid: eabd076460454c40b8fbcb1057b26746, type: 2}
+  Conditions: []
+  Actions: []

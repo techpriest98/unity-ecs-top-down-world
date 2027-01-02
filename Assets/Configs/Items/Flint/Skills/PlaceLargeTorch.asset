@@ -11,11 +11,11 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b99e4abb27354441ca65f2405f2ef8e4, type: 3}
   m_Name: PlaceLargeTorch
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   Id: 20
   DisplayName: Place
   Description: Place
-  Icon: {fileID: 21300000, guid: d011a10000000000000000000000000b, type: 3}
+  Icon: {fileID: 6125979394486720116, guid: 82a4c50801631b54cac0d7b1ee5f3da5, type: 3}
   InputBinding:
     Button: 4
     Key: 0

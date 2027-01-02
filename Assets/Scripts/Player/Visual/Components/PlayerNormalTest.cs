@@ -6,6 +6,8 @@ namespace Game.Player
 {
     [MaterialProperty("_SpriteGeometry")]
     public struct PlayerBodyNormalUv : IComponentData { public float4 Value; }
+    [MaterialProperty("_HeldFlame")]
+    public struct PlayerHeldFlame : IComponentData { public float4 Value; }
     // Physical lighting depth, independent of the tiny render-order Z offsets.
     [MaterialProperty("_SpriteLightingDepth")]
     public struct PlayerSpriteLightingDepth : IComponentData { public float Value; }

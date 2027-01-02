@@ -161,7 +161,8 @@ foreach($name in @('LargeStick','LargeTorch','IgnitedLargeTorch')) {
     foreach($world in @($false,$true)) {
         $suffix=if($world){'_world'}else{''}
         $height=if(!$world){32}elseif($name -eq 'LargeStick'){16}else{64}
-        $bitmap=[System.Drawing.Bitmap]::FromFile((Join-Path $root ('Art/UI/Icons/'+$name+$suffix+'.png')))
+        $spriteName=if($name -eq 'LargeStick'){'large_stick'}else{$name}
+        $bitmap=[System.Drawing.Bitmap]::FromFile((Join-Path $root ('Art/UI/Icons/'+$spriteName+$suffix+'.png')))
         try {if($bitmap.Width -ne 32 -or $bitmap.Height -ne $height -or $bitmap.GetPixel(0,0).A -ne 0) {throw 'Wrong sprite dimensions/alpha.'}} finally {$bitmap.Dispose()}
     }
 }
